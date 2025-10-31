@@ -1,0 +1,872 @@
+@model IEnumerable<Sistema_Gestion_MEP.Models.Specialty>
+
+@{
+    ViewBag.Title = "Especialidades";
+    var q = (string)ViewBag.Query;
+
+    // ---- Calcular total y si hay elementos SIN usar LINQ ----
+    int total = 0;
+    bool hasItems = false;
+
+    if (ViewBag.Total is int tFromBag && tFromBag >= 0)
+    {
+        total = tFromBag;
+        if (Model != null)
+        {
+            var e = Model.GetEnumerator();
+            hasItems = e.MoveNext();
+        }
+    }
+    else if (Model != null)
+    {
+        foreach (var _ in Model)
+        {
+            total++;
+            hasItems = true;
+        }
+    }
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        box-shadow: 0 4px 15px rgba(42, 82, 152, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .page-header-content h3 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .page-header-content p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.95;
+        font-size: 0.95rem;
+    }
+
+    .btn-create {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+        .btn-create:hover {
+            background: white;
+            color: #2a5298;
+            border-color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            text-decoration: none;
+        }
+
+    .breadcrumb-custom {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1.5rem;
+    }
+
+        .breadcrumb-custom .breadcrumb {
+            margin: 0;
+            background: transparent;
+            padding: 0;
+        }
+
+        .breadcrumb-custom .breadcrumb-item a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .breadcrumb-custom .breadcrumb-item a:hover {
+                color: #1e3c72;
+            }
+
+        .breadcrumb-custom .breadcrumb-item.active {
+            color: #6c757d;
+        }
+
+    .filter-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .filter-card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .filter-card-title i {
+            color: #2a5298;
+        }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .form-label-custom i {
+            color: #2a5298;
+            font-size: 0.95rem;
+        }
+
+    .form-control-custom,
+    .form-select-custom {
+        border: 2px solid #e0e6ed;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background-color: #f8f9fa;
+    }
+
+        .form-control-custom:focus,
+        .form-select-custom:focus {
+            border-color: #2a5298;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+            outline: none;
+        }
+
+    .form-select-custom {
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%232a5298' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    }
+
+    .btn-filter {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(42, 82, 152, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-filter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.4);
+            color: white;
+        }
+
+    .btn-clear {
+        background: white;
+        color: #6c757d;
+        border: 2px solid #e0e6ed;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-clear:hover {
+            background: #f8f9fa;
+            border-color: #6c757d;
+            color: #495057;
+            transform: translateY(-2px);
+            text-decoration: none;
+        }
+
+    .active-filter-badge {
+        background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+        color: #e65100;
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1.5rem;
+    }
+
+    .table-custom {
+        margin: 0;
+    }
+
+        .table-custom thead {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+            .table-custom thead th {
+                color: #2c3e50;
+                font-weight: 600;
+                padding: 1.2rem 1rem;
+                border: none;
+                font-size: 0.95rem;
+                white-space: nowrap;
+            }
+
+                .table-custom thead th i {
+                    margin-right: 6px;
+                    opacity: 0.9;
+                }
+
+        .table-custom tbody td {
+            padding: 1.2rem 1rem;
+            vertical-align: middle;
+            color: #2c3e50;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .table-custom tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table-custom tbody tr:hover {
+                background: linear-gradient(135deg, rgba(227, 242, 253, 0.5) 0%, rgba(187, 222, 251, 0.3) 100%);
+            }
+
+            .table-custom tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+    .specialty-name {
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .specialty-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #2a5298;
+        font-size: 1.2rem;
+    }
+
+    .badge-active {
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        color: #155724;
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .badge-inactive {
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        color: #721c24;
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #dee2e6;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .empty-state h5 {
+            color: #6c757d;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #adb5bd;
+            margin: 0;
+        }
+
+    .stats-footer {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .stats-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+        .stats-item i {
+            color: #2a5298;
+            font-size: 1.2rem;
+        }
+
+        .stats-item strong {
+            color: #2c3e50;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+    @@media (max-width: 768px) {
+        .page-header {
+            padding: 1.5rem;
+        }
+
+        .page-header-content h3 {
+            font-size: 1.4rem;
+        }
+
+        .filter-card {
+            padding: 1rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table-custom {
+            font-size: 0.85rem;
+        }
+
+            .table-custom thead th,
+            .table-custom tbody td {
+                padding: 0.75rem 0.5rem;
+            }
+
+        .specialty-icon {
+            width: 35px;
+            height: 35px;
+            font-size: 1rem;
+        }
+
+        .stats-footer {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .filter-actions {
+            flex-direction: column;
+        }
+
+            .filter-actions .btn-filter,
+            .filter-actions .btn-clear {
+                width: 100%;
+            }
+    }
+
+
+    @@media (max-width: 576px) {
+
+        .btn-create {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    .dropdown-actions {
+        position: relative;
+        display: inline-block;
+    }
+
+    .btn-actions-toggle {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+    }
+
+        .btn-actions-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.4);
+        }
+
+    .dropdown-menu-custom {
+        position: fixed;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        min-width: 220px;
+        z-index: 99999;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+    }
+
+    .dropdown-actions.show .dropdown-menu-custom {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .dropdown-item-custom {
+        padding: 0.75rem 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #2c3e50;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+        .dropdown-item-custom:first-child {
+            border-radius: 10px 10px 0 0;
+        }
+
+        .dropdown-item-custom:last-child {
+            border-radius: 0 0 10px 10px;
+        }
+
+        .dropdown-item-custom:hover {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .dropdown-item-custom i {
+            width: 20px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .dropdown-item-custom.edit {
+            color: #e65100;
+        }
+
+            .dropdown-item-custom.edit:hover {
+                background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            }
+
+        .dropdown-item-custom.toggle {
+            color: #00796b;
+        }
+
+            .dropdown-item-custom.toggle:hover {
+                background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%);
+            }
+
+        .dropdown-item-custom.delete {
+            color: #c62828;
+        }
+
+            .dropdown-item-custom.delete:hover {
+                background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            }
+
+    .dropdown-divider {
+        height: 1px;
+        background: #e9ecef;
+        margin: 0.3rem 0;
+    }
+
+</style>
+
+<div class="breadcrumb-custom">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index","Home")">
+                    <i class="fa-solid fa-house"></i> Inicio
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                <i class="fa-solid fa-layer-group"></i> Especialidades
+            </li>
+        </ol>
+    </nav>
+</div>
+
+<div class="page-header">
+    <div class="page-header-content">
+        <h3>
+            <i class="fa-solid fa-layer-group"></i>
+            Especialidades Técnicas
+        </h3>
+        <p>Gestión de especialidades del MEP</p>
+    </div>
+    <a href="@Url.Action("Create","Specialty")" class="btn-create">
+        <i class="fa-solid fa-plus"></i>
+        Nueva Especialidad
+    </a>
+</div>
+
+<div class="filter-card">
+    <div class="filter-card-title">
+        <i class="fa-solid fa-filter"></i>
+        Filtros de Búsqueda
+    </div>
+    @using (Html.BeginForm("List", "Specialty", FormMethod.Get, new { @class = "row g-3" }))
+    {
+        <div class="col-md-5">
+            <label class="form-label-custom">
+                <i class="fa-solid fa-graduation-cap"></i>
+                Nombre de Especialidad
+            </label>
+            <input type="text" class="form-control form-control-custom" name="q" value="@q" placeholder="Buscar por nombre..." />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label-custom">
+                <i class="fa-solid fa-toggle-on"></i>
+                Estado
+            </label>
+            <select name="status" class="form-select form-select-custom">
+                <option value="">Todos</option>
+                <option value="active" @(ViewBag.StatusFilter == "active" ? "selected" : "")>Activos</option>
+                <option value="inactive" @(ViewBag.StatusFilter == "inactive" ? "selected" : "")>Inactivos</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <div class="filter-actions w-100">
+                <button type="submit" class="btn-filter flex-grow-1">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    Buscar
+                </button>
+                <a href="@Url.Action("List","Specialty")" class="btn-clear">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="table-container">
+    <table class="table table-custom">
+        <thead>
+            <tr>
+                <th><i class="fa-solid fa-layer-group"></i> Especialidad</th>
+                <th><i class="fa-solid fa-toggle-on"></i> Estado</th>
+                <th style="text-align: center;"><i class="fa-solid fa-screwdriver-wrench"></i> Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!hasItems)
+            {
+                <tr>
+                    <td colspan="3">
+                        <div class="empty-state">
+                            <i class="fa-regular fa-folder-open"></i>
+                            <h5>No se encontraron especialidades</h5>
+                            <p>
+                                @if (string.IsNullOrEmpty(q))
+                                {
+                                    <text>No hay especialidades registradas. Comience creando una nueva.</text>
+                                }
+                                else
+                                {
+                                    <text>No hay resultados para "<strong>@q</strong>". Intente con otro término de búsqueda.</text>
+                                }
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var s in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="specialty-name">
+                                <div class="specialty-icon">
+                                    <i class="fa-solid fa-graduation-cap"></i>
+                                </div>
+                                <span>@s.Name</span>
+                            </div>
+                        </td>
+                        <td>
+                            @if (s.IsActive)
+                            {
+                                <span class="badge-active">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    Activa
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge-inactive">
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                    Inactiva
+                                </span>
+                            }
+                        </td>
+                        <td style="text-align: center;">
+                            <div class="dropdown-actions">
+                                <button type="button" class="btn-actions-toggle" onclick="toggleDropdown(this)">
+                                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                                    Acciones
+                                </button>
+                                <div class="dropdown-menu-custom">
+                                    <a href="@Url.Action("Edit","Specialty", new { id = s.Id })" class="dropdown-item-custom edit">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                        Editar Especialidad
+                                    </a>
+                                    <button type="button" class="dropdown-item-custom toggle" onclick="toggleStatus(@s.Id, '@s.Name.Replace("'", "\\'"))', @(s.IsActive ? "true" : "false"))">
+                                        <i class="fa-solid @(s.IsActive ? "fa-ban" : "fa-check")"></i>
+                                        @(s.IsActive ? "Desactivar" : "Activar")
+                                    </button>
+                                    <div class="dropdown-divider"></div>
+                                    <button type="button" class="dropdown-item-custom delete" onclick="deleteSpecialty(@s.Id, '@s.Name.Replace("'", "\\'")')">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                        Eliminar Especialidad
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="stats-footer">
+    <div class="stats-item">
+        <i class="fa-solid fa-chart-simple"></i>
+        <span>Total de especialidades: <strong>@total</strong></span>
+    </div>
+    @if (!string.IsNullOrEmpty(q) || !string.IsNullOrEmpty(ViewBag.StatusFilter as string))
+    {
+        <div class="stats-item">
+            <i class="fa-solid fa-filter"></i>
+            <span>Filtros activos:</span>
+            @if (!string.IsNullOrEmpty(q))
+            {
+                <span class="active-filter-badge">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    "@q"
+                </span>
+            }
+            @if (!string.IsNullOrEmpty(ViewBag.StatusFilter as string))
+            {
+                var statusText = ViewBag.StatusFilter == "active" ? "Activos" : "Inactivos";
+                <span class="active-filter-badge">
+                    <i class="fa-solid fa-toggle-on"></i>
+                    @statusText
+                </span>
+            }
+        </div>
+    }
+</div>
+
+@section scripts{
+    <script>
+        function toggleStatus(specialtyId, specialtyName, isActive) {
+            var action = isActive ? 'desactivar' : 'activar';
+            var message = '¿Está seguro de ' + action + ' la especialidad "' + specialtyName + '"?';
+
+            if (!confirm(message)) return;
+
+            $.ajax({
+                url: '@Url.Action("ToggleStatus", "Specialty")',
+                type: 'POST',
+                data: {
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+                    id: specialtyId
+                },
+                success: function (response) {
+                    if (response.success) {
+                        alert(response.message);
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                },
+                error: function () {
+                    alert('Error al cambiar el estado de la especialidad. Por favor, intente nuevamente.');
+                }
+            });
+        }
+
+        function deleteSpecialty(specialtyId, specialtyName) {
+            var message = '¿Está SEGURO de ELIMINAR la especialidad "' + specialtyName + '"?\n\n';
+            message += 'Esta acción no se puede deshacer.\n\n';
+            message += 'Si la especialidad tiene accesos de profesores o documentos asociados, no podrá ser eliminada.';
+
+            if (!confirm(message)) return;
+
+            $.ajax({
+                url: '@Url.Action("Delete", "Specialty")',
+                type: 'POST',
+                data: {
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+                    id: specialtyId
+                },
+                success: function (response) {
+                    if (response.success) {
+                        alert(response.message);
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                },
+                error: function () {
+                    alert('Error al eliminar la especialidad. Por favor, intente nuevamente.');
+                }
+            });
+        }
+
+        // =====================================================
+        // DROPDOWN ACCIONES
+        // =====================================================
+        function toggleDropdown(button) {
+            var dropdown = button.closest('.dropdown-actions');
+            var isOpen = dropdown.classList.contains('show');
+
+            // Cerrar todos los dropdowns
+            document.querySelectorAll('.dropdown-actions.show').forEach(function (d) {
+                d.classList.remove('show');
+            });
+
+            // Abrir/cerrar el actual
+            if (!isOpen) {
+                dropdown.classList.add('show');
+
+                // Calcular posición del dropdown con position: fixed
+                setTimeout(function () {
+                    var dropdownMenu = dropdown.querySelector('.dropdown-menu-custom');
+                    var buttonRect = button.getBoundingClientRect();
+                    var menuHeight = dropdownMenu.offsetHeight;
+                    var menuWidth = dropdownMenu.offsetWidth;
+                    var viewportHeight = window.innerHeight;
+                    var viewportWidth = window.innerWidth;
+
+                    // Calcular espacio disponible arriba y abajo
+                    var spaceBelow = viewportHeight - buttonRect.bottom;
+                    var spaceAbove = buttonRect.top;
+
+                    var topPosition, leftPosition;
+
+                    // Decidir si abrir hacia arriba o abajo
+                    if (spaceBelow < menuHeight + 10 && spaceAbove > spaceBelow) {
+                        // Abrir hacia arriba
+                        topPosition = buttonRect.top - menuHeight - 5;
+                    } else {
+                        // Abrir hacia abajo
+                        topPosition = buttonRect.bottom + 5;
+                    }
+
+                    // Posición horizontal (alineado a la derecha del botón)
+                    leftPosition = buttonRect.right - menuWidth;
+
+                    // Ajustar si se sale por la izquierda
+                    if (leftPosition < 10) {
+                        leftPosition = buttonRect.left;
+                    }
+
+                    // Ajustar si se sale por la derecha
+                    if (leftPosition + menuWidth > viewportWidth - 10) {
+                        leftPosition = viewportWidth - menuWidth - 10;
+                    }
+
+                    // Aplicar posiciones
+                    dropdownMenu.style.top = Math.max(10, topPosition) + 'px';
+                    dropdownMenu.style.left = leftPosition + 'px';
+                    dropdownMenu.style.right = 'auto';
+                    dropdownMenu.style.bottom = 'auto';
+                }, 10);
+            }
+        }
+
+        // Cerrar dropdowns al hacer clic fuera
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.dropdown-actions')) {
+                document.querySelectorAll('.dropdown-actions.show').forEach(function (d) {
+                    d.classList.remove('show');
+                });
+            }
+        });
+
+        // Cerrar dropdown al hacer scroll
+        window.addEventListener('scroll', function () {
+            var openDropdown = document.querySelector('.dropdown-actions.show');
+            if (openDropdown) {
+                openDropdown.classList.remove('show');
+            }
+        });
+    </script>
+
+    @Html.AntiForgeryToken()
+}

@@ -1,0 +1,522 @@
+@model List<Sistema_Gestion_MEP.Controllers.CartItemViewModel>
+@{
+    ViewBag.Title = "Mi Carrito";
+    var itemCount = ViewBag.ItemCount;
+    var total = ViewBag.Total;
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        box-shadow: 0 4px 15px rgba(42, 82, 152, 0.2);
+    }
+
+        .page-header h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.95;
+            font-size: 0.95rem;
+        }
+
+    .breadcrumb-custom {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1.5rem;
+    }
+
+        .breadcrumb-custom .breadcrumb {
+            margin: 0;
+            background: transparent;
+            padding: 0;
+        }
+
+        .breadcrumb-custom .breadcrumb-item a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .breadcrumb-custom .breadcrumb-item a:hover {
+                color: #1e3c72;
+            }
+
+        .breadcrumb-custom .breadcrumb-item.active {
+            color: #6c757d;
+        }
+
+    .cart-container {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 1.5rem;
+    }
+
+    .cart-items {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .cart-item {
+        display: flex;
+        align-items: start;
+        gap: 1rem;
+        padding: 1rem;
+        border: 2px solid #e0e6ed;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+
+        .cart-item:hover {
+            border-color: #2a5298;
+            box-shadow: 0 2px 8px rgba(42, 82, 152, 0.1);
+        }
+
+    .item-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+        .item-icon i {
+            font-size: 1.5rem;
+            color: #2a5298;
+        }
+
+    .item-info {
+        flex: 1;
+    }
+
+    .item-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+
+    .item-meta {
+        font-size: 0.9rem;
+        color: #6c757d;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+        .item-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+            .item-meta span i {
+                color: #2a5298;
+            }
+
+    .item-price {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2a5298;
+    }
+
+    .item-price-free {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #28a745;
+    }
+
+    .item-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .btn-remove {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.9rem;
+        cursor: pointer;
+    }
+
+        .btn-remove:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+
+    .cart-summary {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        height: fit-content;
+        position: sticky;
+        top: 20px;
+    }
+
+    .summary-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #e0e6ed;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            padding-top: 1rem;
+            margin-top: 1rem;
+            border-top: 2px solid #e0e6ed;
+        }
+
+    .summary-label {
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .summary-value {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    .summary-total {
+        font-size: 1.3rem;
+        color: #2a5298;
+    }
+
+    .btn-checkout {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        border: none;
+        padding: 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        width: 100%;
+        transition: all 0.3s ease;
+        margin-top: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 1rem;
+        text-decoration: none;
+    }
+
+        .btn-checkout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+
+    .btn-continue {
+        background: white;
+        color: #2a5298;
+        border: 2px solid #2a5298;
+        padding: 0.75rem;
+        border-radius: 8px;
+        font-weight: 500;
+        width: 100%;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+        .btn-continue:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            color: #2a5298;
+        }
+
+    .btn-clear {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 0.75rem;
+        border-radius: 8px;
+        font-weight: 500;
+        width: 100%;
+        transition: all 0.3s ease;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+    }
+
+        .btn-clear:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #dee2e6;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h4 {
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #6c757d;
+            margin-bottom: 1.5rem;
+        }
+
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-explore {
+        background: white;
+        color: #2a5298;
+        border: 2px solid #2a5298;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-explore:hover {
+            background: #f8f9fa;
+            border-color: #1e3c72;
+            color: #1e3c72;
+            transform: translateY(-2px);
+            text-decoration: none;
+        }
+
+    @@media (max-width: 992px) {
+        .cart-container {
+            grid-template-columns: 1fr;
+        }
+
+        .cart-summary {
+            position: static;
+        }
+
+        .item-actions {
+            width: 100%;
+        }
+
+        .btn-remove {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="breadcrumb-custom">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index","Home")">
+                    <i class="fa-solid fa-house"></i> Inicio
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("MyAccess","Access")">
+                    <i class="fa-solid fa-file-lines"></i> Mis Accesos
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                <i class="fa-solid fa-shopping-cart"></i> Mi Carrito
+            </li>
+        </ol>
+    </nav>
+</div>
+
+<div class="page-header">
+    <h3>
+        <i class="fa-solid fa-shopping-cart"></i>
+        Mi Carrito de Compras
+    </h3>
+    <p>Revise y proceda con la adquisicion de sus documentos seleccionados</p>
+</div>
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="cart-container">
+        <div>
+            <div class="cart-items">
+                <h5 class="section-title">
+                    <i class="fa-solid fa-list"></i>
+                    Documentos en el carrito (@itemCount)
+                </h5>
+
+                @foreach (var item in Model)
+                {
+                    var itemPrice = item.Price ?? 0;
+                    var isFree = itemPrice <= 0;
+
+                    <div class="cart-item">
+                        <div class="item-icon">
+                            <i class="fa-regular fa-file-pdf"></i>
+                        </div>
+                        <div class="item-info">
+                            <div class="item-name">@item.DocumentName</div>
+                            <div class="item-meta">
+                                <span>
+                                    <i class="fa-solid fa-layer-group"></i>
+                                    @item.SpecialtyName
+                                </span>
+                                <span>
+                                    <i class="fa-regular fa-calendar"></i>
+                                    @item.TermLabel @item.TermYear
+                                </span>
+                                <span>
+                                    <i class="fa-solid fa-weight-scale"></i>
+                                    @((item.FileSizeBytes / 1024.0).ToString("N0")) KB
+                                </span>
+                            </div>
+                        </div>
+                        <div class="@(isFree ? "item-price-free" : "item-price")">
+                            @if (isFree)
+                            {
+                                <i class="fa-solid fa-gift"></i>
+                                <span>Gratuito</span>
+                            }
+                            else
+                            {
+                                @itemPrice.ToString("C0", new System.Globalization.CultureInfo("es-CR"))
+                            }
+                        </div>
+                        <div class="item-actions">
+                            @using (Html.BeginForm("RemoveFromCart", "Cart", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                <button type="submit" class="btn-remove" onclick="return confirm('Desea remover este documento del carrito?');">
+                                    <i class="fa-solid fa-trash"></i>
+                                    Remover
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="cart-summary">
+            <h5 class="summary-title">
+                <i class="fa-solid fa-receipt"></i>
+                Resumen de Compra
+            </h5>
+
+            <div class="summary-row">
+                <span class="summary-label">Cantidad de documentos:</span>
+                <span class="summary-value">@itemCount</span>
+            </div>
+
+            <div class="summary-row">
+                <span class="summary-label summary-total">Total a pagar:</span>
+                <span class="summary-value summary-total">
+                    @if (total <= 0)
+                    {
+                        <span style="color: #28a745;">Gratuito</span>
+                    }
+                    else
+                    {
+                        @total.ToString("C0", new System.Globalization.CultureInfo("es-CR"))
+                    }
+                </span>
+            </div>
+
+            <a href="@Url.Action("Checkout", "Cart")" class="btn-checkout">
+                <i class="fa-solid fa-credit-card"></i>
+                @if (total <= 0)
+                {
+                    <span>Adquirir documentos</span>
+                }
+                else
+                {
+                    <span>Proceder al pago</span>
+                }
+            </a>
+
+            <a href="@Url.Action("MyAccess", "Access")" class="btn-continue">
+                <i class="fa-solid fa-arrow-left"></i>
+                Continuar comprando
+            </a>
+
+            @using (Html.BeginForm("ClearCart", "Cart", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-clear" onclick="return confirm('Desea vaciar todo el carrito?');">
+                    <i class="fa-solid fa-trash-can"></i>
+                    Vaciar carrito
+                </button>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <h4>Tu carrito esta vacio</h4>
+        <p>Aun no has agregado ningun documento al carrito.</p>
+        <a href="@Url.Action("MyAccess", "Access")" class="btn-explore">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Explorar documentos
+        </a>
+    </div>
+}

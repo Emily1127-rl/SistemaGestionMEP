@@ -1,0 +1,1683 @@
+@model Sistema_Gestion_MEP.Controllers.MyAccessViewModel
+@{
+    ViewBag.Title = "Mis Accesos";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        box-shadow: 0 4px 15px rgba(42, 82, 152, 0.2);
+    }
+
+        .page-header h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.95;
+            font-size: 0.95rem;
+        }
+
+    .breadcrumb-custom {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1.5rem;
+    }
+
+        .breadcrumb-custom .breadcrumb {
+            margin: 0;
+            background: transparent;
+            padding: 0;
+        }
+
+        .breadcrumb-custom .breadcrumb-item a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .breadcrumb-custom .breadcrumb-item a:hover {
+                color: #1e3c72;
+            }
+
+        .breadcrumb-custom .breadcrumb-item.active {
+            color: #6c757d;
+        }
+
+    .warning-box {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border-left: 4px solid #ffc107;
+        border-radius: 8px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: start;
+        gap: 12px;
+    }
+
+        .warning-box i {
+            color: #856404;
+            font-size: 1.5rem;
+            margin-top: 2px;
+        }
+
+        .warning-box .content {
+            flex: 1;
+        }
+
+        .warning-box strong {
+            display: block;
+            color: #856404;
+            margin-bottom: 0.3rem;
+            font-size: 1.05rem;
+        }
+
+        .warning-box p {
+            margin: 0;
+            color: #856404;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+    .view-toggle {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        background: white;
+        padding: 1rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .view-toggle-btn {
+        flex: 1;
+        padding: 0.75rem 1.5rem;
+        border: 2px solid #e9ecef;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 500;
+        color: #6c757d;
+    }
+
+        .view-toggle-btn:hover {
+            border-color: #2a5298;
+            color: #2a5298;
+        }
+
+        .view-toggle-btn.active {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-color: #2a5298;
+        }
+
+    .btn-history {
+        background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+        color: white;
+        border-color: #6c757d;
+    }
+
+        .btn-history:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+            color: white;
+            border-color: #5a6268;
+        }
+
+    .access-card {
+        background: white;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+        .access-card:hover {
+            box-shadow: 0 4px 15px rgba(42, 82, 152, 0.15);
+        }
+
+    .access-header {
+        padding: 1.5rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border-left: 4px solid #2a5298;
+        transition: all 0.3s ease;
+    }
+
+        .access-header:hover {
+            background: #f8f9fa;
+        }
+
+    .access-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+        .access-icon i {
+            font-size: 1.8rem;
+            color: #2a5298;
+        }
+
+    .access-info {
+        flex: 1;
+    }
+
+    .access-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+
+    .access-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+        .access-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+            .access-meta span i {
+                color: #2a5298;
+            }
+
+    .access-deadline {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 0.4rem 0.8rem;
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border-radius: 6px;
+        font-size: 0.85rem;
+        color: #856404;
+        font-weight: 600;
+        margin-top: 0.5rem;
+    }
+
+        .access-deadline i {
+            color: #856404;
+        }
+
+    .access-toggle {
+        transition: transform 0.3s ease;
+    }
+
+        .access-toggle.expanded {
+            transform: rotate(180deg);
+        }
+
+    .access-documents {
+        display: none;
+        padding: 0 1.5rem 1.5rem 1.5rem;
+        border-top: 1px solid #e9ecef;
+        background: #f8f9fa;
+    }
+
+        .access-documents.show {
+            display: block;
+        }
+
+    .document-item {
+        background: white;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+        border: 1px solid #e9ecef;
+    }
+
+        .document-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transform: translateX(4px);
+        }
+
+    .document-icon-small {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+        .document-icon-small i {
+            font-size: 1.2rem;
+            color: #856404;
+        }
+
+    .document-info-small {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .document-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.25rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .document-size {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    .document-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-shrink: 0;
+    }
+
+    .folder-grid {
+        display: none;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+        padding: 1rem;
+    }
+
+        .folder-grid.active {
+            display: grid;
+        }
+
+    .folder-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 2px solid transparent;
+    }
+
+        .folder-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(42, 82, 152, 0.2);
+            border-color: #2a5298;
+        }
+
+    .folder-icon-large {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+        .folder-icon-large i {
+            font-size: 2.5rem;
+            color: #856404;
+        }
+
+    .folder-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .folder-stats {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    .folder-deadline {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 0.3rem 0.6rem;
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border-radius: 6px;
+        font-size: 0.75rem;
+        color: #856404;
+        font-weight: 600;
+        margin-top: 0.5rem;
+    }
+
+        .folder-deadline i {
+            color: #856404;
+        }
+
+    .folder-breadcrumb {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1rem;
+        display: none;
+    }
+
+        .folder-breadcrumb.active {
+            display: block;
+        }
+
+        .folder-breadcrumb a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+            .folder-breadcrumb a:hover {
+                color: #1e3c72;
+            }
+
+    .document-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 1rem;
+        padding: 1rem;
+    }
+
+    .document-card-grid {
+        background: white;
+        border-radius: 12px;
+        padding: 1rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 2px solid transparent;
+    }
+
+        .document-card-grid:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(42, 82, 152, 0.2);
+            border-color: #2a5298;
+        }
+
+    .doc-icon-grid {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.75rem;
+    }
+
+        .doc-icon-grid i {
+            font-size: 1.8rem;
+            color: #2a5298;
+        }
+
+    .doc-name-grid {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .doc-actions-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .btn-custom {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn-preview {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        color: white;
+    }
+
+        .btn-preview:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+            color: white;
+        }
+
+    .btn-download {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+    }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+
+    .btn-add-cart {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+    }
+
+        .btn-add-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.3);
+            color: white;
+        }
+
+    .btn-in-cart {
+        background: #6c757d;
+        color: white;
+        cursor: not-allowed;
+    }
+
+    .btn-sm {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+    }
+
+    .badge-custom {
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .badge-free {
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        color: #155724;
+    }
+
+    .badge-paid {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        color: #856404;
+    }
+
+    .badge-owned {
+        background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+        color: #0c5460;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #dee2e6;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h4 {
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #6c757d;
+        }
+
+    .preview-modal {
+        display: none;
+        position: fixed;
+        z-index: 10001;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.9);
+    }
+
+        .preview-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+    .preview-content {
+        background: white;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 1200px;
+        height: 90vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .preview-header {
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border-radius: 12px 12px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .preview-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .preview-close {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+        .preview-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+    .preview-body {
+        flex: 1;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .preview-iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    .preview-loading {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+    }
+
+        .preview-loading i {
+            font-size: 3rem;
+            color: #2a5298;
+            animation: spin 1s linear infinite;
+        }
+
+    /* ESTILOS DEL MODAL DE HISTORIAL */
+    .history-modal {
+        display: none;
+        position: fixed;
+        z-index: 10000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+        overflow-y: auto;
+    }
+
+        .history-modal.show {
+            display: flex;
+            align-items: start;
+            justify-content: center;
+            padding: 2rem 0;
+        }
+
+    .history-content {
+        background: white;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 1000px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        margin: auto;
+    }
+
+    .history-header {
+        padding: 1.5rem 2rem;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border-radius: 12px 12px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+    }
+
+    .history-title {
+        font-weight: 600;
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .history-close {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        font-size: 1.2rem;
+    }
+
+        .history-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+    .history-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 2rem;
+    }
+
+    .history-loading {
+        text-align: center;
+        padding: 3rem;
+    }
+
+        .history-loading i {
+            font-size: 3rem;
+            color: #2a5298;
+            animation: spin 1s linear infinite;
+        }
+
+    .purchase-card-modal {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+        .purchase-card-modal:hover {
+            border-color: #2a5298;
+            box-shadow: 0 2px 8px rgba(42, 82, 152, 0.1);
+        }
+
+    .purchase-header-modal {
+        display: flex;
+        align-items: start;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .purchase-icon-modal {
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+        .purchase-icon-modal i {
+            font-size: 1.3rem;
+            color: #2a5298;
+        }
+
+    .purchase-icon-unavailable-modal {
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    }
+
+        .purchase-icon-unavailable-modal i {
+            color: #721c24;
+        }
+
+    .purchase-info-modal {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .purchase-title-modal {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.4rem;
+        word-wrap: break-word;
+    }
+
+    .purchase-meta-modal {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+        .purchase-meta-modal span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+            .purchase-meta-modal span i {
+                color: #2a5298;
+            }
+
+    .purchase-price-modal {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #2a5298;
+        white-space: nowrap;
+    }
+
+    .purchase-price-free-modal {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #28a745;
+        white-space: nowrap;
+    }
+
+    .purchase-footer-modal {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .purchase-actions-modal {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-sm-modal {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+    }
+
+    .badge-status-modal {
+        padding: 0.35rem 0.7rem;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+    }
+
+    .badge-available-modal {
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        color: #155724;
+    }
+
+    .badge-expired-modal {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        color: #856404;
+    }
+
+    .badge-deleted-modal {
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        color: #721c24;
+    }
+
+    .badge-disabled-modal {
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        color: #721c24;
+    }
+
+    .alert-info-modal {
+        background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+        border-left: 4px solid #17a2b8;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: start;
+        gap: 10px;
+    }
+
+        .alert-info-modal i {
+            color: #0c5460;
+            font-size: 1.2rem;
+            margin-top: 2px;
+        }
+
+        .alert-info-modal .content {
+            flex: 1;
+        }
+
+        .alert-info-modal p {
+            margin: 0;
+            color: #0c5460;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+    .empty-state-modal {
+        text-align: center;
+        padding: 3rem 2rem;
+    }
+
+        .empty-state-modal i {
+            font-size: 3.5rem;
+            color: #dee2e6;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state-modal h4 {
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-modal p {
+            color: #6c757d;
+        }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .folder-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        }
+
+        .document-grid {
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        }
+
+        .access-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .document-item {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .document-actions {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .btn-custom {
+            width: 100%;
+        }
+
+        .preview-content {
+            width: 95%;
+            height: 95vh;
+        }
+
+        .history-content {
+            width: 95%;
+        }
+
+        .history-body {
+            padding: 1.5rem;
+        }
+
+        .purchase-header-modal {
+            flex-direction: column;
+        }
+
+        .purchase-footer-modal {
+            flex-direction: column;
+            align-items: start;
+        }
+
+        .purchase-actions-modal {
+            width: 100%;
+        }
+
+        .btn-sm-modal {
+            flex: 1;
+        }
+    }
+</style>
+
+<div class="breadcrumb-custom">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index","Home")">
+                    <i class="fa-solid fa-house"></i> Inicio
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                <i class="fa-solid fa-file-lines"></i> Mis Accesos
+            </li>
+        </ol>
+    </nav>
+</div>
+
+<div class="page-header">
+    <h3>
+        <i class="fa-solid fa-file-lines"></i>
+        Mis Accesos y Documentos
+    </h3>
+    <p>Explore y adquiera los documentos de sus especialidades y periodos asignados</p>
+</div>
+
+<div class="warning-box">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div class="content">
+        <strong>Importante: Descargue sus documentos antes de la fecha de expiración</strong>
+        <p>Los documentos deben descargarse antes de que expire el acceso. Después de la fecha de expiración, los accesos y sus documentos asociados podrán ser eliminados del sistema. Los documentos ya adquiridos permanecerán disponibles en su historial de compras mientras el acceso esté activo.</p>
+    </div>
+</div>
+
+<div class="view-toggle">
+    <button class="view-toggle-btn active" id="listViewBtn">
+        <i class="fa-solid fa-list"></i>
+        Vista de Lista
+    </button>
+    <button class="view-toggle-btn" id="folderViewBtn">
+        <i class="fa-solid fa-folder"></i>
+        Vista de Carpetas
+    </button>
+    <button class="view-toggle-btn btn-history" id="historyBtn" onclick="openHistoryModal()">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        Historial de Compras
+    </button>
+</div>
+
+<div class="folder-breadcrumb" id="folderBreadcrumb">
+    <a href="#" id="backToFolders">
+        <i class="fa-solid fa-arrow-left"></i> Volver a Carpetas
+    </a>
+</div>
+
+@if (Model != null && Model.Accesses != null && Model.Accesses.Count > 0)
+{
+    <div id="listView" class="list-view active">
+        @foreach (var access in Model.Accesses)
+        {
+            <div class="access-card">
+                <div class="access-header" onclick="toggleAccess(@access.AccessId, this)">
+                    <div class="access-icon">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <div class="access-info">
+                        <div class="access-title">@access.SpecialtyName</div>
+                        <div class="access-meta">
+                            <span>
+                                <i class="fa-regular fa-calendar"></i>
+                                @access.TermLabel @access.TermYear
+                            </span>
+                            <span>
+                                <i class="fa-solid fa-file"></i>
+                                @access.Documents.Count documento(s)
+                            </span>
+                        </div>
+                        @if (access.DeadlineUtc.HasValue)
+                        {
+                            <div class="access-deadline">
+                                <i class="fa-solid fa-clock"></i>
+                                Vence: @access.DeadlineUtc.Value.ToString("dd/MM/yyyy")
+                            </div>
+                        }
+                    </div>
+                    <div class="access-toggle">
+                        <i class="fa-solid fa-chevron-down" style="font-size: 1.5rem; color: #2a5298;"></i>
+                    </div>
+                </div>
+                <div class="access-documents" id="access-@access.AccessId">
+                    @if (access.Documents.Any())
+                    {
+                        foreach (var doc in access.Documents)
+                        {
+                            var isFree = !doc.PriceCRC.HasValue || doc.PriceCRC <= 0;
+                            var isPaid = doc.IsPaid;
+                            var inCart = doc.InCart;
+
+                            <div class="document-item">
+                                <div class="document-icon-small">
+                                    <i class="fa-regular fa-file-pdf"></i>
+                                </div>
+                                <div class="document-info-small">
+                                    <div class="document-name" title="@doc.FileName">@doc.FileName</div>
+                                    <div class="document-size">
+                                        @((doc.FileSizeBytes / 1024.0).ToString("N0")) KB
+                                    </div>
+                                </div>
+                                <div>
+                                    @if (isFree)
+                                    {
+                                        if (isPaid)
+                                        {
+                                            <span class="badge-custom badge-owned">
+                                                <i class="fa-solid fa-check-circle"></i> Adquirido
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-custom badge-free">
+                                                <i class="fa-solid fa-gift"></i> Gratuito
+                                            </span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (isPaid)
+                                        {
+                                            <span class="badge-custom badge-owned">
+                                                <i class="fa-solid fa-check-circle"></i> Adquirido
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-custom badge-paid">
+                                                <i class="fa-solid fa-coins"></i> @doc.PriceCRC.Value.ToString("C0", new System.Globalization.CultureInfo("es-CR"))
+                                            </span>
+                                        }
+                                    }
+                                </div>
+                                <div class="document-actions">
+                                    <button onclick="previewDocument(@doc.Id, '@Html.Raw(doc.FileName.Replace("'", "\\'"))')" class="btn-custom btn-preview btn-sm">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    @if (isPaid)
+                                    {
+                                        <a href="@Url.Action("Download", "Files", new { id = doc.Id })" class="btn-custom btn-download btn-sm">
+                                            <i class="fa-solid fa-download"></i>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        if (inCart)
+                                        {
+                                            <button class="btn-custom btn-in-cart btn-sm" disabled>
+                                                <i class="fa-solid fa-shopping-cart"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button onclick="addToCart(@doc.Id, this)" class="btn-custom btn-add-cart btn-sm">
+                                                <i class="fa-solid fa-cart-plus"></i>
+                                            </button>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div style="padding: 2rem; text-align: center; color: #6c757d;">
+                            <i class="fa-solid fa-folder-open" style="font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.5;"></i>
+                            <p>No hay documentos en este acceso</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <div id="folderView" class="folder-view" style="display: none;">
+        <div class="folder-grid active" id="folderGrid">
+            @foreach (var access in Model.Accesses)
+            {
+                <div class="folder-card" onclick="openFolder(@access.AccessId)">
+                    <div class="folder-icon-large">
+                        <i class="fa-solid fa-folder"></i>
+                    </div>
+                    <div class="folder-name">@access.SpecialtyName</div>
+                    <div class="folder-stats">
+                        @access.TermLabel @access.TermYear<br>
+                        @access.Documents.Count archivo(s)
+                    </div>
+                    @if (access.DeadlineUtc.HasValue)
+                    {
+                        <div class="folder-deadline">
+                            <i class="fa-solid fa-clock"></i>
+                            Vence: @access.DeadlineUtc.Value.ToString("dd/MM/yyyy")
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        @foreach (var access in Model.Accesses)
+        {
+            <div class="document-grid" id="folder-docs-@access.AccessId" style="display: none;">
+                @if (access.Documents.Any())
+                {
+                    foreach (var doc in access.Documents)
+                    {
+                        var isFree = !doc.PriceCRC.HasValue || doc.PriceCRC <= 0;
+                        var isPaid = doc.IsPaid;
+                        var inCart = doc.InCart;
+
+                        <div class="document-card-grid">
+                            <div class="doc-icon-grid">
+                                <i class="fa-regular fa-file-pdf"></i>
+                            </div>
+                            <div class="doc-name-grid" title="@doc.FileName">@doc.FileName</div>
+                            <div class="document-size" style="margin-bottom: 0.5rem;">
+                                @((doc.FileSizeBytes / 1024.0).ToString("N0")) KB
+                            </div>
+                            <div style="margin-bottom: 0.75rem;">
+                                @if (isFree)
+                                {
+                                    if (isPaid)
+                                    {
+                                        <span class="badge-custom badge-owned">
+                                            <i class="fa-solid fa-check-circle"></i> Adquirido
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-custom badge-free">
+                                            <i class="fa-solid fa-gift"></i> Gratuito
+                                        </span>
+                                    }
+                                }
+                                else
+                                {
+                                    if (isPaid)
+                                    {
+                                        <span class="badge-custom badge-owned">
+                                            <i class="fa-solid fa-check-circle"></i> Adquirido
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-custom badge-paid">
+                                            <i class="fa-solid fa-coins"></i> @doc.PriceCRC.Value.ToString("C0", new System.Globalization.CultureInfo("es-CR"))
+                                        </span>
+                                    }
+                                }
+                            </div>
+                            <div class="doc-actions-grid">
+                                <button onclick="previewDocument(@doc.Id, '@Html.Raw(doc.FileName.Replace("'", "\\'"))')" class="btn-custom btn-preview btn-sm">
+                                    <i class="fa-solid fa-eye"></i> Vista Previa
+                                </button>
+                                @if (isPaid)
+                                {
+                                    <a href="@Url.Action("Download", "Files", new { id = doc.Id })" class="btn-custom btn-download btn-sm">
+                                        <i class="fa-solid fa-download"></i> Descargar
+                                    </a>
+                                }
+                                else
+                                {
+                                    if (inCart)
+                                    {
+                                        <button class="btn-custom btn-in-cart btn-sm" disabled>
+                                            <i class="fa-solid fa-shopping-cart"></i> En carrito
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button onclick="addToCart(@doc.Id, this)" class="btn-custom btn-add-cart btn-sm">
+                                            <i class="fa-solid fa-cart-plus"></i> Agregar
+                                        </button>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div style="grid-column: 1/-1; padding: 2rem; text-align: center; color: #6c757d;">
+                        <i class="fa-solid fa-folder-open" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                        <p>No hay documentos en esta carpeta</p>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <i class="fa-solid fa-folder-open"></i>
+        <h4>No hay documentos disponibles</h4>
+        <p>Aun no hay documentos cargados para sus especialidades y periodos asignados.</p>
+    </div>
+}
+
+<!-- MODAL DE PREVIEW DE DOCUMENTOS -->
+<div class="preview-modal" id="previewModal">
+    <div class="preview-content">
+        <div class="preview-header">
+            <div class="preview-title">
+                <i class="fa-solid fa-eye"></i>
+                <span id="previewDocName">Vista Previa</span>
+            </div>
+            <button class="preview-close" onclick="closePreview()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <div class="preview-body">
+            <div class="preview-loading" id="previewLoading">
+                <i class="fa-solid fa-spinner"></i>
+                <p>Cargando documento...</p>
+            </div>
+            <iframe class="preview-iframe" id="previewIframe" style="display: none;"></iframe>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE HISTORIAL DE COMPRAS -->
+<div class="history-modal" id="historyModal">
+    <div class="history-content">
+        <div class="history-header">
+            <div class="history-title">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Historial de Compras
+            </div>
+            <button class="history-close" onclick="closeHistoryModal()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <div class="history-body" id="historyBody">
+            <div class="history-loading">
+                <i class="fa-solid fa-spinner"></i>
+                <p>Cargando historial...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var currentOpenFolder = null;
+        var antiForgeryToken = '@Html.AntiForgeryToken()';
+
+        // FUNCIONES DE VISTAS
+        document.getElementById('listViewBtn').addEventListener('click', function() {
+            document.getElementById('listViewBtn').classList.add('active');
+            document.getElementById('folderViewBtn').classList.remove('active');
+            document.getElementById('listView').style.display = 'block';
+            document.getElementById('folderView').style.display = 'none';
+            document.getElementById('folderBreadcrumb').classList.remove('active');
+        });
+
+        document.getElementById('folderViewBtn').addEventListener('click', function() {
+            document.getElementById('folderViewBtn').classList.add('active');
+            document.getElementById('listViewBtn').classList.remove('active');
+            document.getElementById('listView').style.display = 'none';
+            document.getElementById('folderView').style.display = 'block';
+            backToFolders();
+        });
+
+        function toggleAccess(accessId, element) {
+            var docsDiv = document.getElementById('access-' + accessId);
+            var toggle = element.querySelector('.access-toggle');
+
+            if (docsDiv.classList.contains('show')) {
+                docsDiv.classList.remove('show');
+                toggle.classList.remove('expanded');
+            } else {
+                docsDiv.classList.add('show');
+                toggle.classList.add('expanded');
+                logAccessOpen(accessId);
+            }
+        }
+
+        function openFolder(accessId) {
+            currentOpenFolder = accessId;
+            document.getElementById('folderGrid').classList.remove('active');
+            document.getElementById('folderGrid').style.display = 'none';
+            document.getElementById('folder-docs-' + accessId).style.display = 'grid';
+            document.getElementById('folderBreadcrumb').classList.add('active');
+            logAccessOpen(accessId);
+        }
+
+        document.getElementById('backToFolders').addEventListener('click', function(e) {
+            e.preventDefault();
+            backToFolders();
+        });
+
+        function backToFolders() {
+            if (currentOpenFolder) {
+                document.getElementById('folder-docs-' + currentOpenFolder).style.display = 'none';
+            }
+            document.getElementById('folderGrid').style.display = 'grid';
+            document.getElementById('folderGrid').classList.add('active');
+            document.getElementById('folderBreadcrumb').classList.remove('active');
+            currentOpenFolder = null;
+        }
+
+        function logAccessOpen(accessId) {
+            var formData = new FormData();
+            formData.append('accessId', accessId);
+
+            var tokenInput = document.createElement('div');
+            tokenInput.innerHTML = antiForgeryToken;
+            var tokenValue = tokenInput.querySelector('input[name="__RequestVerificationToken"]').value;
+            formData.append('__RequestVerificationToken', tokenValue);
+
+            fetch('@Url.Action("LogAccessOpen", "Access")', {
+                method: 'POST',
+                body: formData
+            }).catch(function(error) {
+                console.log('Error logging access:', error);
+            });
+        }
+
+        function addToCart(documentId, button) {
+            var formData = new FormData();
+            formData.append('documentId', documentId);
+
+            var tokenInput = document.createElement('div');
+            tokenInput.innerHTML = antiForgeryToken;
+            var tokenValue = tokenInput.querySelector('input[name="__RequestVerificationToken"]').value;
+            formData.append('__RequestVerificationToken', tokenValue);
+
+            fetch('@Url.Action("AddToCart", "Access")', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: data.message
+                        });
+                    } else {
+                        alert(data.message);
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Ocurrio un error al agregar al carrito'
+                    });
+                } else {
+                    alert('Ocurrio un error al agregar al carrito');
+                }
+            });
+        }
+
+        // FUNCIONES DE PREVIEW
+        function previewDocument(documentId, fileName) {
+            var modal = document.getElementById('previewModal');
+            var iframe = document.getElementById('previewIframe');
+            var loading = document.getElementById('previewLoading');
+            var docName = document.getElementById('previewDocName');
+
+            docName.textContent = fileName;
+            modal.classList.add('show');
+            loading.style.display = 'block';
+            iframe.style.display = 'none';
+
+            var previewUrl = '@Url.Action("Preview", "Files")?id=' + documentId;
+            iframe.src = previewUrl;
+
+            iframe.onload = function() {
+                loading.style.display = 'none';
+                iframe.style.display = 'block';
+            };
+        }
+
+        function closePreview() {
+            var modal = document.getElementById('previewModal');
+            var iframe = document.getElementById('previewIframe');
+
+            modal.classList.remove('show');
+            iframe.src = '';
+        }
+
+        // FUNCIONES DEL MODAL DE HISTORIAL
+        function openHistoryModal() {
+            var modal = document.getElementById('historyModal');
+            var body = document.getElementById('historyBody');
+
+            modal.classList.add('show');
+            body.innerHTML = '<div class="history-loading"><i class="fa-solid fa-spinner"></i><p>Cargando historial...</p></div>';
+
+            // Cargar historial vía AJAX
+            fetch('@Url.Action("GetPurchaseHistory", "Access")', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderPurchaseHistory(data.purchases);
+                } else {
+                    body.innerHTML = '<div class="alert alert-danger">Error al cargar el historial: ' + data.message + '</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                body.innerHTML = '<div class="alert alert-danger">Error al cargar el historial de compras.</div>';
+            });
+        }
+
+        function closeHistoryModal() {
+            var modal = document.getElementById('historyModal');
+            modal.classList.remove('show');
+        }
+
+        function renderPurchaseHistory(purchases) {
+            var body = document.getElementById('historyBody');
+
+            if (!purchases || purchases.length === 0) {
+                body.innerHTML = `
+                    <div class="empty-state-modal">
+                        <i class="fa-solid fa-receipt"></i>
+                        <h4>No hay compras registradas</h4>
+                        <p>Aún no ha adquirido ningún documento en el sistema.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            var html = `
+                <div class="alert-info-modal">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <div class="content">
+                        <p><strong>Importante:</strong> Los documentos solo están disponibles para descarga mientras estén activos, existan en el sistema y tenga un acceso activo. Si un documento ha sido deshabilitado, eliminado o su acceso ha expirado, solo podrá ver el nombre como referencia histórica.</p>
+                    </div>
+                </div>
+            `;
+
+            purchases.forEach(function(purchase) {
+                var isFree = !purchase.AmountCRC || purchase.AmountCRC <= 0;
+
+                // isAvailable solo es true si el documento existe, está activo Y tiene acceso
+                var isAvailable = purchase.DocumentExists && purchase.DocumentActive && purchase.HasActiveAccess;
+                var iconClass = isAvailable ? '' : 'purchase-icon-unavailable-modal';
+
+                var statusBadge = '';
+
+                // Determinar el badge correcto según el estado
+                if (!purchase.DocumentExists) {
+                    // Documento fue eliminado
+                    statusBadge = '<span class="badge-status-modal badge-deleted-modal"><i class="fa-solid fa-triangle-exclamation"></i> No disponible</span>';
+                } else if (!purchase.DocumentActive) {
+                    // Documento existe pero está deshabilitado
+                    statusBadge = '<span class="badge-status-modal badge-deleted-modal"><i class="fa-solid fa-ban"></i> Deshabilitado</span>';
+                } else if (!purchase.HasActiveAccess) {
+                    // Documento existe y está activo, pero el acceso expiró
+                    statusBadge = '<span class="badge-status-modal badge-expired-modal"><i class="fa-solid fa-clock"></i> Acceso expirado</span>';
+                } else {
+                    // Todo bien: documento existe, está activo y tiene acceso
+                    statusBadge = '<span class="badge-status-modal badge-available-modal"><i class="fa-solid fa-check-circle"></i> Disponible</span>';
+                }
+
+                var priceHtml = isFree
+                    ? '<div class="purchase-price-free-modal"><i class="fa-solid fa-gift"></i> Gratuito</div>'
+                    : '<div class="purchase-price-modal">' + formatCurrency(purchase.AmountCRC) + '</div>';
+
+                var actionsHtml = '';
+                if (isAvailable) {
+                    actionsHtml = `
+                        <div class="purchase-actions-modal">
+                            <button onclick="previewDocument(${purchase.DocumentId}, '${escapeHtml(purchase.DocumentName)}')" class="btn-custom btn-preview btn-sm-modal">
+                                <i class="fa-solid fa-eye"></i> Vista Previa
+                            </button>
+                            <a href="@Url.Action("Download", "Files")?id=${purchase.DocumentId}" class="btn-custom btn-download btn-sm-modal">
+                                <i class="fa-solid fa-download"></i> Descargar
+                            </a>
+                        </div>
+                    `;
+                }
+
+                var paidDate = purchase.PaidAtUtc ? formatDate(purchase.PaidAtUtc) : 'N/A';
+
+                html += `
+                    <div class="purchase-card-modal">
+                        <div class="purchase-header-modal">
+                            <div class="purchase-icon-modal ${iconClass}">
+                                <i class="fa-regular fa-file-pdf"></i>
+                            </div>
+                            <div class="purchase-info-modal">
+                                <div class="purchase-title-modal">${escapeHtml(purchase.DocumentName)}</div>
+                                <div class="purchase-meta-modal">
+                                    <span>
+                                        <i class="fa-regular fa-calendar"></i>
+                                        ${paidDate}
+                                    </span>
+                                    <span>
+                                        <i class="fa-solid fa-hashtag"></i>
+                                        ${escapeHtml(purchase.Reference)}
+                                    </span>
+                                </div>
+                            </div>
+                            ${priceHtml}
+                        </div>
+                        <div class="purchase-footer-modal">
+                            ${statusBadge}
+                            ${actionsHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            body.innerHTML = html;
+
+            // DEBUG: Imprimir en consola para verificar
+            console.log('Purchase History Data:', purchases);
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('es-CR', {
+                style: 'currency',
+                currency: 'CRC',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            var date = new Date(dateString);
+            return date.toLocaleDateString('es-CR', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML.replace(/'/g, "\\'");
+        }
+
+        // EVENTOS GLOBALES
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeHistoryModal();
+                closePreview();
+            }
+        });
+
+        document.getElementById('previewModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePreview();
+            }
+        });
+
+        document.getElementById('historyModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeHistoryModal();
+            }
+        });
+    </script>
+}

@@ -1,0 +1,1825 @@
+@model IEnumerable<Sistema_Gestion_MEP.Controllers.UserListViewModel>
+
+@{
+    ViewBag.Title = "Usuarios";
+    bool hasItems = Model != null && Model.Any();
+    int total = hasItems ? Model.Count() : 0;
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        box-shadow: 0 4px 15px rgba(42, 82, 152, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .page-header-content h3 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .page-header-content p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.95;
+        font-size: 0.95rem;
+    }
+
+    .btn-create {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+        .btn-create:hover {
+            background: white;
+            color: #2a5298;
+            border-color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            text-decoration: none;
+        }
+
+    .breadcrumb-custom {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1.5rem;
+    }
+
+        .breadcrumb-custom .breadcrumb {
+            margin: 0;
+            background: transparent;
+            padding: 0;
+        }
+
+        .breadcrumb-custom .breadcrumb-item a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .breadcrumb-custom .breadcrumb-item a:hover {
+                color: #1e3c72;
+            }
+
+        .breadcrumb-custom .breadcrumb-item.active {
+            color: #6c757d;
+        }
+
+    .filter-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .filter-card-title i {
+            color: #2a5298;
+        }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .form-label-custom i {
+            color: #2a5298;
+            font-size: 0.95rem;
+        }
+
+    .form-control-custom,
+    .form-select-custom {
+        border: 2px solid #e0e6ed;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background-color: #f8f9fa;
+    }
+
+        .form-control-custom:focus,
+        .form-select-custom:focus {
+            border-color: #2a5298;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+            outline: none;
+        }
+
+    .form-select-custom {
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%232a5298' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-filter {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(42, 82, 152, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-filter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.4);
+            color: white;
+        }
+
+    .btn-clear {
+        background: white;
+        color: #6c757d;
+        border: 2px solid #e0e6ed;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-clear:hover {
+            background: #f8f9fa;
+            border-color: #6c757d;
+            color: #495057;
+            transform: translateY(-2px);
+            text-decoration: none;
+        }
+
+    .table-container {
+        background: white;
+        border-radius: 12px;
+        overflow: visible; /* Cambiado de hidden a visible */
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1.5rem;
+    }
+
+    .table-custom {
+        margin: 0;
+        overflow: hidden; /* El overflow ahora está aquí */
+        border-radius: 12px;
+    }
+
+        .table-custom thead {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+            .table-custom thead th {
+                color: #2c3e50;
+                font-weight: 600;
+                padding: 1.2rem 1rem;
+                border: none;
+                font-size: 0.95rem;
+                white-space: nowrap;
+            }
+
+                .table-custom thead th i {
+                    margin-right: 6px;
+                    opacity: 0.9;
+                }
+
+        .table-custom tbody td {
+            padding: 1.2rem 1rem;
+            vertical-align: middle;
+            color: #2c3e50;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .table-custom tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table-custom tbody tr:hover {
+                background: linear-gradient(135deg, rgba(232, 245, 233, 0.5) 0%, rgba(200, 230, 201, 0.3) 100%);
+            }
+
+            .table-custom tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+    .user-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .user-email {
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 0.95rem;
+    }
+
+    .user-fullname {
+        color: #6c757d;
+        font-size: 0.85rem;
+    }
+
+    .role-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .role-badge {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        color: #1976d2;
+        padding: 0.3rem 0.7rem;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+        .role-badge.coordinator {
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            color: #6a1b9a;
+        }
+
+        .role-badge.professor {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            color: #e65100;
+        }
+
+    .status-badge {
+        padding: 0.4rem 0.9rem;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .status-badge.active {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: #2e7d32;
+            border: 2px solid #a5d6a7;
+        }
+
+        .status-badge.inactive {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            color: #c62828;
+            border: 2px solid #ef9a9a;
+        }
+
+    .date-display {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    /* DROPDOWN DE ACCIONES */
+    .dropdown-actions {
+        position: relative;
+        display: inline-block;
+    }
+
+    .btn-actions-toggle {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+    }
+
+        .btn-actions-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.4);
+        }
+
+    .dropdown-menu-custom {
+        position: fixed;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        min-width: 220px;
+        z-index: 99999;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+    }
+
+    .dropdown-actions.show .dropdown-menu-custom {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .dropdown-item-custom {
+        padding: 0.75rem 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #2c3e50;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+        .dropdown-item-custom:first-child {
+            border-radius: 10px 10px 0 0;
+        }
+
+        .dropdown-item-custom:last-child {
+            border-radius: 0 0 10px 10px;
+        }
+
+        .dropdown-item-custom:hover {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .dropdown-item-custom i {
+            width: 20px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .dropdown-item-custom.activity {
+            color: #1976d2;
+        }
+
+            .dropdown-item-custom.activity:hover {
+                background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            }
+
+        .dropdown-item-custom.storage {
+            color: #6a1b9a;
+        }
+
+            .dropdown-item-custom.storage:hover {
+                background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            }
+
+        .dropdown-item-custom.edit {
+            color: #e65100;
+        }
+
+            .dropdown-item-custom.edit:hover {
+                background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            }
+
+        .dropdown-item-custom.toggle {
+            color: #00796b;
+        }
+
+            .dropdown-item-custom.toggle:hover {
+                background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%);
+            }
+
+        .dropdown-item-custom.delete {
+            color: #c62828;
+        }
+
+            .dropdown-item-custom.delete:hover {
+                background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            }
+
+    .dropdown-divider {
+        height: 1px;
+        background: #e9ecef;
+        margin: 0.3rem 0;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #dee2e6;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .empty-state h5 {
+            color: #6c757d;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #adb5bd;
+            margin: 0;
+        }
+
+    .stats-footer {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .stats-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+        .stats-item i {
+            color: #2a5298;
+            font-size: 1.2rem;
+        }
+
+        .stats-item strong {
+            color: #2c3e50;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+    .modal-header-custom {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border-radius: 12px 12px 0 0;
+        padding: 1.5rem;
+    }
+
+        .modal-header-custom .modal-title {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-header-custom .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+    /*MODAL DE PREVIEW*/
+
+    .preview-modal {
+        display: none;
+        position: fixed;
+        z-index: 99999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.9);
+    }
+
+        .preview-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+    .preview-content {
+        background: white;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 1200px;
+        height: 90vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .preview-header {
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border-radius: 12px 12px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .preview-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .preview-close {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+        .preview-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+    .preview-body {
+        flex: 1;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .preview-iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    .preview-loading {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+    }
+
+        .preview-loading i {
+            font-size: 3rem;
+            color: #2a5298;
+            animation: spin 1s linear infinite;
+        }
+
+    /* MODAL DE ACTIVIDAD */
+    .activity-item {
+        background: white;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 0.8rem;
+        border-left: 4px solid #2a5298;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: all 0.2s ease;
+    }
+
+        .activity-item:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transform: translateX(5px);
+        }
+
+    .activity-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .activity-action {
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 0.95rem;
+    }
+
+    .activity-time {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+    .activity-entity {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        color: #1976d2;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-right: 0.5rem;
+    }
+
+    .activity-info {
+        color: #495057;
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+    }
+
+    .activity-footer {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.5rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid #f0f0f0;
+        font-size: 0.75rem;
+        color: #6c757d;
+    }
+
+    .activity-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+        .activity-status.success {
+            color: #2e7d32;
+        }
+
+        .activity-status.error {
+            color: #c62828;
+        }
+
+    .loading-spinner {
+        text-align: center;
+        padding: 2rem;
+    }
+
+        .loading-spinner i {
+            font-size: 2rem;
+            color: #2a5298;
+            animation: spin 1s linear infinite;
+        }
+
+    .pagination-custom {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+        .pagination-custom button {
+            padding: 0.5rem 1rem;
+            border: 2px solid #e0e6ed;
+            background: white;
+            color: #2a5298;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .pagination-custom button:hover:not(:disabled) {
+                background: #2a5298;
+                color: white;
+                border-color: #2a5298;
+            }
+
+            .pagination-custom button:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+    /* MODAL DE ALMACENAMIENTO */
+    .storage-quota-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 10px;
+        padding: 1.2rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .quota-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .quota-bar {
+        width: 100%;
+        height: 25px;
+        background: #ffffff;
+        border-radius: 6px;
+        overflow: hidden;
+        position: relative;
+        margin-bottom: 0.6rem;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .quota-bar-fill {
+        height: 100%;
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        transition: width 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 0.75rem;
+    }
+
+        .quota-bar-fill.warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+        }
+
+        .quota-bar-fill.danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+    .quota-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #6c757d;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+        .quota-info span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+    .storage-breadcrumb {
+        background: white;
+        padding: 0.8rem 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        font-size: 0.85rem;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+        .storage-breadcrumb a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+            .storage-breadcrumb a:hover {
+                color: #1e3c72;
+                text-decoration: underline;
+            }
+
+        .storage-breadcrumb .separator {
+            color: #dee2e6;
+        }
+
+        .storage-breadcrumb .current {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+    .folder-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .folder-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid #e9ecef;
+        position: relative;
+    }
+
+        .folder-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(42, 82, 152, 0.15);
+            border-color: #2a5298;
+        }
+
+    .folder-icon-large {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.8rem;
+    }
+
+        .folder-icon-large i {
+            font-size: 2rem;
+            color: #856404;
+        }
+
+    .folder-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.3rem;
+        font-size: 0.9rem;
+        word-wrap: break-word;
+    }
+
+    .folder-stats {
+        font-size: 0.75rem;
+        color: #6c757d;
+    }
+
+    .folder-actions {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .folder-card:hover .folder-actions {
+        opacity: 1;
+    }
+
+    .btn-folder-delete {
+        background: #dc3545;
+        color: white;
+        border: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.8rem;
+    }
+
+        .btn-folder-delete:hover {
+            background: #c82333;
+        }
+
+    .documents-section {
+        background: white;
+        border-radius: 10px;
+        padding: 1rem;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .section-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: sticky;
+        top: 0;
+        background: white;
+        padding-bottom: 0.5rem;
+        z-index: 1;
+    }
+
+    .document-item {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 0.8rem;
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        transition: all 0.3s ease;
+        border: 1px solid #e9ecef;
+    }
+
+        .document-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transform: translateX(4px);
+        }
+
+    .document-icon-small {
+        width: 35px;
+        height: 35px;
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+        .document-icon-small i {
+            font-size: 1rem;
+            color: #2a5298;
+        }
+
+    .document-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .document-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.2rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.85rem;
+    }
+
+    .document-meta {
+        font-size: 0.7rem;
+        color: #6c757d;
+        display: flex;
+        gap: 0.8rem;
+    }
+
+    .document-actions {
+        display: flex;
+        gap: 0.3rem;
+        flex-shrink: 0;
+    }
+
+    .btn-doc-action {
+        padding: 0.4rem 0.7rem;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 0.75rem;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-preview {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        color: white;
+    }
+
+        .btn-preview:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+            color: white;
+        }
+
+    .btn-download {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+    }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+    }
+
+        .btn-delete:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+    .empty-state-small {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: #6c757d;
+    }
+
+        .empty-state-small i {
+            font-size: 2.5rem;
+            color: #dee2e6;
+            margin-bottom: 0.8rem;
+        }
+
+        .empty-state-small h6 {
+            color: #495057;
+            margin-bottom: 0.3rem;
+        }
+
+        .empty-state-small p {
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .page-header {
+            padding: 1.5rem;
+        }
+
+        .page-header-content h3 {
+            font-size: 1.4rem;
+        }
+
+        .filter-card {
+            padding: 1rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table-custom {
+            font-size: 0.85rem;
+        }
+
+            .table-custom thead th,
+            .table-custom tbody td {
+                padding: 0.75rem 0.5rem;
+            }
+
+        .dropdown-menu-custom {
+            min-width: 180px;
+        }
+
+        .dropdown-item-custom {
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .stats-footer {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .filter-actions {
+            flex-direction: column;
+        }
+
+            .filter-actions .btn-filter,
+            .filter-actions .btn-clear {
+                width: 100%;
+            }
+
+        .btn-create {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .folder-grid {
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 0.8rem;
+        }
+
+        .document-item {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .document-actions {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .btn-doc-action {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="breadcrumb-custom">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index","Home")">
+                    <i class="fa-solid fa-house"></i> Inicio
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                <i class="fa-solid fa-users"></i> Usuarios
+            </li>
+        </ol>
+    </nav>
+</div>
+
+<div class="page-header">
+    <div class="page-header-content">
+        <h3>
+            <i class="fa-solid fa-users-gear"></i>
+            Gestión de Usuarios
+        </h3>
+        <p>Administre usuarios del sistema, roles y permisos</p>
+    </div>
+    <a href="@Url.Action("Create","User")" class="btn-create">
+        <i class="fa-solid fa-user-plus"></i>
+        Crear Nuevo Usuario
+    </a>
+</div>
+
+<div class="filter-card">
+    <div class="filter-card-title">
+        <i class="fa-solid fa-filter"></i>
+        Filtros de Búsqueda
+    </div>
+    @using (Html.BeginForm("List", "User", FormMethod.Get, new { @class = "row g-3" }))
+    {
+        <div class="col-md-5">
+            <label class="form-label-custom">
+                <i class="fa-solid fa-id-badge"></i>
+                Rol
+            </label>
+            @Html.DropDownList("roleFilter", (SelectList)ViewBag.RoleFilter, "Todos los roles", new { @class = "form-select form-select-custom" })
+        </div>
+        <div class="col-md-4">
+            <label class="form-label-custom">
+                <i class="fa-solid fa-toggle-on"></i>
+                Estado
+            </label>
+            <select name="statusFilter" class="form-select form-select-custom">
+                <option value="">Todos los estados</option>
+                <option value="active" @(ViewBag.StatusFilter == "active" ? "selected" : "")>Activos</option>
+                <option value="inactive" @(ViewBag.StatusFilter == "inactive" ? "selected" : "")>Inactivos</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <div class="filter-actions w-100">
+                <button type="submit" class="btn-filter flex-grow-1">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    Buscar
+                </button>
+                <a href="@Url.Action("List","User")" class="btn-clear">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="table-container">
+    <table class="table table-custom">
+        <thead>
+            <tr>
+                <th><i class="fa-solid fa-user"></i> Usuario</th>
+                <th><i class="fa-solid fa-id-badge"></i> Roles</th>
+                <th><i class="fa-solid fa-toggle-on"></i> Estado</th>
+                <th><i class="fa-solid fa-clock"></i> Última Actividad</th>
+                <th style="text-align: center;"><i class="fa-solid fa-screwdriver-wrench"></i> Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!hasItems)
+            {
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-users-slash"></i>
+                            <h5>No hay usuarios registrados</h5>
+                            <p>Comience creando usuarios para el sistema.</p>
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var user in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="user-info">
+                                <span class="user-email">@user.Email</span>
+                                @if (!string.IsNullOrEmpty(user.FullName))
+                                {
+                                    <span class="user-fullname">@user.FullName</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div class="role-badges">
+                                @if (user.Roles != null && user.Roles.Any())
+                                {
+                                    foreach (var role in user.Roles)
+                                    {
+                                        var roleClass = role == "Coordinador" ? "coordinator" : (role == "Profesor" ? "professor" : "");
+                                        <span class="role-badge @roleClass">
+                                            <i class="fa-solid @(role == "Coordinador" ? "fa-user-tie" : "fa-chalkboard-user")"></i>
+                                            @role
+                                        </span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="role-badge">
+                                        <i class="fa-solid fa-user"></i>
+                                        Sin rol
+                                    </span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            @if (user.IsActive)
+                            {
+                                <span class="status-badge active">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    Activo
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="status-badge inactive">
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                    Inactivo
+                                </span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.LastActivity.HasValue)
+                            {
+                                <span class="date-display">
+                                    @user.LastActivity.Value.ToString("dd/MM/yyyy HH:mm")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="date-display">Sin actividad</span>
+                            }
+                        </td>
+                        <td style="text-align: center;">
+                            <div class="dropdown-actions">
+                                <button type="button" class="btn-actions-toggle" onclick="toggleDropdown(this)">
+                                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                                    Acciones
+                                </button>
+                                <div class="dropdown-menu-custom">
+                                    <button type="button" class="dropdown-item-custom activity" onclick="viewActivity('@user.Id', '@user.Email')">
+                                        <i class="fa-solid fa-chart-line"></i>
+                                        Ver Actividad
+                                    </button>
+                                    <button type="button" class="dropdown-item-custom storage" onclick="viewStorage('@user.Id', '@user.Email')">
+                                        <i class="fa-solid fa-cloud"></i>
+                                        Ver Almacenamiento
+                                    </button>
+                                    <div class="dropdown-divider"></div>
+                                    <a href="@Url.Action("Edit","User", new { id = user.Id })" class="dropdown-item-custom edit">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                        Editar Usuario
+                                    </a>
+                                    <button type="button" class="dropdown-item-custom toggle" onclick="toggleStatus('@user.Id', '@user.Email', @user.IsActive.ToString().ToLower())">
+                                        <i class="fa-solid @(user.IsActive ? "fa-ban" : "fa-check")"></i>
+                                        @(user.IsActive ? "Desactivar" : "Activar")
+                                    </button>
+                                    <div class="dropdown-divider"></div>
+                                    <button type="button" class="dropdown-item-custom delete" onclick="deleteUser('@user.Id', '@user.Email')">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                        Eliminar Usuario
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="stats-footer">
+    <div class="stats-item">
+        <i class="fa-solid fa-chart-simple"></i>
+        <span>Total de usuarios: <strong>@total</strong></span>
+    </div>
+    <div class="stats-item">
+        <i class="fa-solid fa-users-check"></i>
+        <span>Activos: <strong>@Model.Count(u => u.IsActive)</strong></span>
+    </div>
+    <div class="stats-item">
+        <i class="fa-solid fa-users-slash"></i>
+        <span>Inactivos: <strong>@Model.Count(u => !u.IsActive)</strong></span>
+    </div>
+</div>
+
+<!-- Modal de Actividad -->
+<div class="modal fade" id="activityModal" tabindex="-1" aria-labelledby="activityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header modal-header-custom">
+                <h5 class="modal-title" id="activityModalLabel">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Actividad del Usuario
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="activityContent">
+                <div class="loading-spinner">
+                    <i class="fa-solid fa-spinner"></i>
+                    <p>Cargando actividad...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Almacenamiento -->
+<div class="modal fade" id="storageModal" tabindex="-1" aria-labelledby="storageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header modal-header-custom">
+                <h5 class="modal-title" id="storageModalLabel">
+                    <i class="fa-solid fa-cloud"></i>
+                    Almacenamiento del Usuario
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="storageContent">
+                <div class="loading-spinner">
+                    <i class="fa-solid fa-spinner"></i>
+                    <p>Cargando almacenamiento...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Vista Previa de Documentos del Usuario -->
+<div class="preview-modal" id="userDocPreviewModal">
+    <div class="preview-content">
+        <div class="preview-header">
+            <div class="preview-title">
+                <i class="fa-solid fa-eye"></i>
+                <span id="userDocPreviewName">Vista Previa</span>
+            </div>
+            <button class="preview-close" onclick="closeUserDocPreview()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <div class="preview-body">
+            <div class="preview-loading" id="userDocPreviewLoading">
+                <i class="fa-solid fa-spinner"></i>
+                <p>Cargando documento...</p>
+            </div>
+            <iframe class="preview-iframe" id="userDocPreviewIframe" style="display: none;"></iframe>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script>
+        var currentActivityUserId = null;
+        var currentActivityPage = 1;
+        var currentStorageUserId = null;
+        var currentStorageFolderId = null;
+
+        // =====================================================
+        // DROPDOWN ACCIONES - Mejora para evitar cortes
+        // =====================================================
+        function toggleDropdown(button) {
+            var dropdown = button.closest('.dropdown-actions');
+            var isOpen = dropdown.classList.contains('show');
+
+            // Cerrar todos los dropdowns
+            document.querySelectorAll('.dropdown-actions.show').forEach(function(d) {
+                d.classList.remove('show');
+            });
+
+            // Abrir/cerrar el actual
+            if (!isOpen) {
+                dropdown.classList.add('show');
+
+                // Calcular posición del dropdown con position: fixed
+                setTimeout(function() {
+                    var dropdownMenu = dropdown.querySelector('.dropdown-menu-custom');
+                    var buttonRect = button.getBoundingClientRect();
+                    var menuHeight = dropdownMenu.offsetHeight;
+                    var menuWidth = dropdownMenu.offsetWidth;
+                    var viewportHeight = window.innerHeight;
+                    var viewportWidth = window.innerWidth;
+
+                    // Calcular espacio disponible arriba y abajo
+                    var spaceBelow = viewportHeight - buttonRect.bottom;
+                    var spaceAbove = buttonRect.top;
+
+                    var topPosition, leftPosition;
+
+                    // Decidir si abrir hacia arriba o abajo
+                    if (spaceBelow < menuHeight + 10 && spaceAbove > spaceBelow) {
+                        // Abrir hacia arriba
+                        topPosition = buttonRect.top - menuHeight - 5;
+                    } else {
+                        // Abrir hacia abajo
+                        topPosition = buttonRect.bottom + 5;
+                    }
+
+                    // Posición horizontal (alineado a la derecha del botón)
+                    leftPosition = buttonRect.right - menuWidth;
+
+                    // Ajustar si se sale por la izquierda
+                    if (leftPosition < 10) {
+                        leftPosition = buttonRect.left;
+                    }
+
+                    // Ajustar si se sale por la derecha
+                    if (leftPosition + menuWidth > viewportWidth - 10) {
+                        leftPosition = viewportWidth - menuWidth - 10;
+                    }
+
+                    // Aplicar posiciones
+                    dropdownMenu.style.top = Math.max(10, topPosition) + 'px';
+                    dropdownMenu.style.left = leftPosition + 'px';
+                    dropdownMenu.style.right = 'auto';
+                    dropdownMenu.style.bottom = 'auto';
+                }, 10);
+            }
+        }
+
+        // Cerrar dropdowns al hacer clic fuera
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.dropdown-actions')) {
+                document.querySelectorAll('.dropdown-actions.show').forEach(function(d) {
+                    d.classList.remove('show');
+                });
+            }
+        });
+
+        // Reposicionar dropdown al hacer scroll
+        window.addEventListener('scroll', function() {
+            var openDropdown = document.querySelector('.dropdown-actions.show');
+            if (openDropdown) {
+                var button = openDropdown.querySelector('.btn-actions-toggle');
+                if (button) {
+                    // Cerrar el dropdown al hacer scroll para evitar problemas de posición
+                    openDropdown.classList.remove('show');
+                }
+            }
+        });
+
+        // =====================================================
+        // MODAL DE ACTIVIDAD
+        // =====================================================
+        function viewActivity(userId, userEmail) {
+            currentActivityUserId = userId;
+            currentActivityPage = 1;
+            $('#activityModalLabel').html('<i class="fa-solid fa-chart-line"></i> Actividad de ' + userEmail);
+            $('#activityModal').modal('show');
+            loadActivity();
+        }
+
+        function loadActivity(page) {
+            if (page) currentActivityPage = page;
+
+            $('#activityContent').html('<div class="loading-spinner"><i class="fa-solid fa-spinner"></i><p>Cargando actividad...</p></div>');
+
+            $.ajax({
+                url: '@Url.Action("GetUserActivity", "User")',
+                type: 'GET',
+                data: { userId: currentActivityUserId, page: currentActivityPage, pageSize: 20 },
+                success: function (response) {
+                    if (response.success) {
+                        displayActivity(response);
+                    } else {
+                        $('#activityContent').html('<div class="empty-state-small"><i class="fa-solid fa-exclamation-triangle"></i><h6>Error</h6><p>' + response.message + '</p></div>');
+                    }
+                },
+                error: function () {
+                    $('#activityContent').html('<div class="empty-state-small"><i class="fa-solid fa-exclamation-triangle"></i><h6>Error</h6><p>No se pudo cargar la actividad</p></div>');
+                }
+            });
+        }
+
+        function displayActivity(response) {
+            var html = '';
+
+            if (response.data.length === 0) {
+                html = '<div class="empty-state-small"><i class="fa-solid fa-chart-line"></i><h6>Sin actividad</h6><p>Este usuario aún no tiene actividad registrada</p></div>';
+            } else {
+                response.data.forEach(function (activity) {
+                    var date = new Date(activity.CreatedAt);
+                    var dateStr = date.toLocaleDateString('es-CR') + ' ' + date.toLocaleTimeString('es-CR');
+                    var statusClass = activity.Success ? 'success' : 'error';
+                    var statusIcon = activity.Success ? 'fa-circle-check' : 'fa-circle-xmark';
+
+                    html += '<div class="activity-item">';
+                    html += '<div class="activity-header">';
+                    html += '<div>';
+                    html += '<span class="activity-entity">' + escapeHtml(activity.Entity) + '</span>';
+                    html += '<span class="activity-action">' + escapeHtml(activity.Action) + '</span>';
+                    html += '</div>';
+                    html += '<span class="activity-time">' + dateStr + '</span>';
+                    html += '</div>';
+                    if (activity.Info) {
+                        html += '<div class="activity-info">' + escapeHtml(activity.Info) + '</div>';
+                    }
+                    html += '<div class="activity-footer">';
+                    html += '<span class="activity-status ' + statusClass + '"><i class="fa-solid ' + statusIcon + '"></i> ' + (activity.Success ? 'Exitoso' : 'Fallido') + '</span>';
+                    if (activity.Ip) {
+                        html += '<span><i class="fa-solid fa-network-wired"></i> ' + escapeHtml(activity.Ip) + '</span>';
+                    }
+                    html += '</div>';
+                    html += '</div>';
+                });
+
+                if (response.totalPages > 1) {
+                    html += '<div class="pagination-custom">';
+                    html += '<button ' + (currentActivityPage <= 1 ? 'disabled' : '') + ' onclick="loadActivity(' + (currentActivityPage - 1) + ')"><i class="fa-solid fa-chevron-left"></i> Anterior</button>';
+                    html += '<span>Página ' + currentActivityPage + ' de ' + response.totalPages + '</span>';
+                    html += '<button ' + (currentActivityPage >= response.totalPages ? 'disabled' : '') + ' onclick="loadActivity(' + (currentActivityPage + 1) + ')">Siguiente <i class="fa-solid fa-chevron-right"></i></button>';
+                    html += '</div>';
+                }
+            }
+
+            $('#activityContent').html(html);
+        }
+
+        // =====================================================
+        // MODAL DE ALMACENAMIENTO
+        // =====================================================
+        function viewStorage(userId, userEmail) {
+            currentStorageUserId = userId;
+            currentStorageFolderId = null;
+            $('#storageModalLabel').html('<i class="fa-solid fa-cloud"></i> Almacenamiento de ' + userEmail);
+            $('#storageModal').modal('show');
+            loadStorage();
+        }
+
+        function loadStorage(folderId) {
+            if (folderId !== undefined) currentStorageFolderId = folderId;
+
+            $('#storageContent').html('<div class="loading-spinner"><i class="fa-solid fa-spinner"></i><p>Cargando almacenamiento...</p></div>');
+
+            $.ajax({
+                url: '@Url.Action("GetUserStorage", "User")',
+                type: 'GET',
+                data: { userId: currentStorageUserId, folderId: currentStorageFolderId },
+                success: function (response) {
+                    if (response.success) {
+                        displayStorage(response);
+                    } else {
+                        $('#storageContent').html('<div class="empty-state-small"><i class="fa-solid fa-exclamation-triangle"></i><h6>Error</h6><p>' + escapeHtml(response.message) + '</p></div>');
+                    }
+                },
+                error: function (xhr, status, error) {
+                    var errorMsg = 'No se pudo cargar el almacenamiento';
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMsg = xhr.responseJSON.message;
+                    }
+                    $('#storageContent').html('<div class="empty-state-small"><i class="fa-solid fa-exclamation-triangle"></i><h6>Error</h6><p>' + escapeHtml(errorMsg) + '</p></div>');
+                }
+            });
+        }
+
+        function displayStorage(data) {
+            var html = '';
+
+            // Quota Card
+            var usedMB = (data.currentUsageBytes / 1024 / 1024).toFixed(2);
+            var totalMB = (data.maxStorageBytes / 1024 / 1024).toFixed(2);
+            var availableMB = ((data.maxStorageBytes - data.currentUsageBytes) / 1024 / 1024).toFixed(2);
+            var barClass = data.usagePercentage >= 90 ? 'danger' : (data.usagePercentage >= 75 ? 'warning' : '');
+
+            html += '<div class="storage-quota-card">';
+            html += '<div class="quota-title"><i class="fa-solid fa-database"></i> Espacio de Almacenamiento</div>';
+            html += '<div class="quota-bar">';
+            html += '<div class="quota-bar-fill ' + barClass + '" style="width: ' + data.usagePercentage + '%">' + data.usagePercentage + '%</div>';
+            html += '</div>';
+            html += '<div class="quota-info">';
+            html += '<span><i class="fa-solid fa-hard-drive"></i> Usado: ' + usedMB + ' MB</span>';
+            html += '<span><i class="fa-solid fa-chart-pie"></i> Disponible: ' + availableMB + ' MB</span>';
+            html += '<span><i class="fa-solid fa-server"></i> Total: ' + totalMB + ' MB</span>';
+            html += '</div>';
+            html += '</div>';
+
+            // Breadcrumb
+            html += '<div class="storage-breadcrumb">';
+            html += '<a href="javascript:void(0)" onclick="loadStorage(null)"><i class="fa-solid fa-folder"></i> Raíz</a>';
+            if (data.breadcrumb && data.breadcrumb.length > 0) {
+                data.breadcrumb.forEach(function(item) {
+                    html += '<span class="separator">/</span>';
+                    if (item.folderId === data.currentFolderId) {
+                        html += '<span class="current"><i class="fa-solid fa-folder-open"></i> ' + escapeHtml(item.folderName) + '</span>';
+                    } else {
+                        html += '<a href="javascript:void(0)" onclick="loadStorage(' + item.folderId + ')"><i class="fa-solid fa-folder"></i> ' + escapeHtml(item.folderName) + '</a>';
+                    }
+                });
+            }
+            html += '</div>';
+
+            // Folders (SIN botón de eliminar)
+            if (data.folders && data.folders.length > 0) {
+                html += '<div class="folder-grid">';
+                data.folders.forEach(function(folder) {
+                    var folderDate = new Date(folder.CreatedAtUtc);
+                    html += '<div class="folder-card" onclick="loadStorage(' + folder.Id + ')">';
+                    html += '<div class="folder-icon-large"><i class="fa-solid fa-folder"></i></div>';
+                    html += '<div class="folder-name">' + escapeHtml(folder.FolderName) + '</div>';
+                    html += '<div class="folder-stats">' + folder.FileCount + ' archivo(s)<br><small>' + folderDate.toLocaleDateString('es-CR') + '</small></div>';
+                    html += '</div>';
+                });
+                html += '</div>';
+            }
+
+            // Documents (SIN botón de eliminar)
+            html += '<div class="documents-section">';
+            html += '<h6 class="section-title"><i class="fa-solid fa-file-lines"></i> Documentos ' + (data.currentFolderId ? 'en esta carpeta' : 'en raíz') + '</h6>';
+
+            if (data.documents && data.documents.length > 0) {
+                data.documents.forEach(function(doc) {
+                    var docDate = new Date(doc.UploadedAtUtc);
+                    var sizeKB = (doc.FileSizeBytes / 1024).toFixed(2);
+
+                    html += '<div class="document-item">';
+                    html += '<div class="document-icon-small"><i class="fa-regular fa-file-pdf"></i></div>';
+                    html += '<div class="document-info">';
+                    html += '<div class="document-name" title="' + escapeHtml(doc.FileName) + '">' + escapeHtml(doc.FileName) + '</div>';
+                    html += '<div class="document-meta">';
+                    html += '<span><i class="fa-solid fa-weight-scale"></i> ' + sizeKB + ' KB</span>';
+                    html += '<span><i class="fa-regular fa-clock"></i> ' + docDate.toLocaleDateString('es-CR') + ' ' + docDate.toLocaleTimeString('es-CR') + '</span>';
+                    html += '</div>';
+                    html += '</div>';
+                    html += '<div class="document-actions">';
+                    html += '<button class="btn-doc-action btn-preview" onclick="event.stopPropagation(); previewStorageDocument(' + doc.Id + ', \'' + escapeHtml(doc.FileName).replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-eye"></i> Ver</button>';
+                    html += '<a href="@Url.Action("DownloadUserDocument", "User")?userId=' + currentStorageUserId + '&documentId=' + doc.Id + '" class="btn-doc-action btn-download"><i class="fa-solid fa-download"></i> Descargar</a>';
+                    html += '</div>';
+                    html += '</div>';
+                });
+            } else {
+                html += '<div class="empty-state-small">';
+                html += '<i class="fa-solid fa-folder-open"></i>';
+                html += '<h6>No hay documentos aquí</h6>';
+                html += '<p>El usuario no tiene documentos en esta ubicación.</p>';
+                html += '</div>';
+            }
+
+            html += '</div>';
+
+            $('#storageContent').html(html);
+        }
+
+        function previewStorageDocument(documentId, fileName) {
+            var modal = document.getElementById('userDocPreviewModal');
+            var iframe = document.getElementById('userDocPreviewIframe');
+            var loading = document.getElementById('userDocPreviewLoading');
+            var docName = document.getElementById('userDocPreviewName');
+
+            docName.textContent = fileName;
+            modal.classList.add('show');
+            loading.style.display = 'block';
+            iframe.style.display = 'none';
+
+            // Usar la vista Preview.cshtml completa dentro del iframe
+            var previewUrl = '@Url.Action("PreviewUserDocument", "User")?userId=' + currentStorageUserId + '&documentId=' + documentId;
+            iframe.src = previewUrl;
+
+            iframe.onload = function() {
+                loading.style.display = 'none';
+                iframe.style.display = 'block';
+            };
+        }
+
+        function closeUserDocPreview() {
+            var modal = document.getElementById('userDocPreviewModal');
+            var iframe = document.getElementById('userDocPreviewIframe');
+
+            modal.classList.remove('show');
+            iframe.src = '';
+        }
+
+        // Cerrar modal con ESC o clic fuera
+        document.getElementById('userDocPreviewModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeUserDocPreview();
+            }
+        });
+
+        document.getElementById('userDocPreviewModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeUserDocPreview();
+            }
+        });
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            var map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return String(text).replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+
+        // =====================================================
+        // OTRAS FUNCIONES
+        // =====================================================
+        function toggleStatus(userId, userEmail, isActive) {
+            var action = isActive ? 'desactivar' : 'activar';
+            var message = '¿Está seguro de ' + action + ' al usuario ' + userEmail + '?';
+
+            if (!confirm(message)) return;
+
+            $.ajax({
+                url: '@Url.Action("ToggleStatus", "User")',
+                type: 'POST',
+                data: {
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+                    id: userId
+                },
+                success: function (response) {
+                    if (response.success) {
+                        alert(response.message);
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                },
+                error: function () {
+                    alert('Error al cambiar el estado del usuario');
+                }
+            });
+        }
+
+        function deleteUser(userId, userEmail) {
+            var message = '¿Está SEGURO de ELIMINAR al usuario ' + userEmail + '?\n\nEsta acción no se puede deshacer.\n\nSi el usuario tiene datos relacionados, no podrá ser eliminado.';
+
+            if (!confirm(message)) return;
+
+            $.ajax({
+                url: '@Url.Action("Delete", "User")',
+                type: 'POST',
+                data: {
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+                    id: userId
+                },
+                success: function (response) {
+                    if (response.success) {
+                        alert(response.message);
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                },
+                error: function () {
+                    alert('Error al eliminar el usuario');
+                }
+            });
+        }
+
+    </script>
+
+    @Html.AntiForgeryToken()
+}
+}

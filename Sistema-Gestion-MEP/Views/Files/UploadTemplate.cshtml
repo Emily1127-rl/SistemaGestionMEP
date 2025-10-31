@@ -1,0 +1,884 @@
+@model Sistema_Gestion_MEP.Models.Document
+@{
+    var isEdit = Model != null && Model.Id > 0;
+    ViewBag.Title = isEdit ? "Editar Plantilla" : "Subir plantilla";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        box-shadow: 0 4px 15px rgba(42, 82, 152, 0.2);
+    }
+
+        .page-header h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.95;
+            font-size: 0.95rem;
+        }
+
+    .breadcrumb-custom {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1.5rem;
+    }
+
+        .breadcrumb-custom .breadcrumb {
+            margin: 0;
+            background: transparent;
+            padding: 0;
+        }
+
+        .breadcrumb-custom .breadcrumb-item a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .breadcrumb-custom .breadcrumb-item a:hover {
+                color: #1e3c72;
+            }
+
+        .breadcrumb-custom .breadcrumb-item.active {
+            color: #6c757d;
+        }
+
+    .alert-custom {
+        border-radius: 10px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: none;
+        font-weight: 500;
+    }
+
+    .alert-success {
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        color: #155724;
+        border-left: 4px solid #28a745;
+    }
+
+        .alert-success i {
+            color: #28a745;
+            font-size: 1.3rem;
+        }
+
+    .alert-danger {
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        color: #721c24;
+        border-left: 4px solid #dc3545;
+    }
+
+        .alert-danger i {
+            color: #dc3545;
+            font-size: 1.3rem;
+        }
+
+    .form-card {
+        background: white;
+        border-radius: 12px;
+        padding: 2.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+    }
+
+    .form-section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #e0e6ed;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .form-section-title i {
+            color: #2a5298;
+            font-size: 1.3rem;
+        }
+
+    .form-group-custom {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.6rem;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .form-label-custom i {
+            color: #2a5298;
+            font-size: 1rem;
+        }
+
+        .form-label-custom .required-badge {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            color: #c62828;
+            padding: 0.15rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+    .form-control-custom,
+    .form-select-custom {
+        border: 2px solid #e0e6ed;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background-color: #f8f9fa;
+    }
+
+        .form-control-custom:focus,
+        .form-select-custom:focus {
+            border-color: #2a5298;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+            outline: none;
+        }
+
+    .form-select-custom {
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%232a5298' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    }
+
+    .form-hint {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-top: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .form-hint i {
+            font-size: 0.9rem;
+        }
+
+    .file-upload-area {
+        border: 2px dashed #e0e6ed;
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        background-color: #f8f9fa;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+    }
+
+        .file-upload-area:hover {
+            border-color: #2a5298;
+            background-color: rgba(42, 82, 152, 0.05);
+        }
+
+        .file-upload-area.dragover {
+            border-color: #2a5298;
+            background: linear-gradient(135deg, rgba(227, 242, 253, 0.8) 0%, rgba(187, 222, 251, 0.5) 100%);
+        }
+
+    .file-upload-icon {
+        font-size: 3rem;
+        color: #2a5298;
+        margin-bottom: 1rem;
+    }
+
+    .file-upload-text {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .file-upload-hint {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    .file-input-hidden {
+        display: none;
+    }
+
+    .selected-file {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #1976d2;
+        font-weight: 600;
+    }
+
+        .selected-file i {
+            font-size: 1.5rem;
+        }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border: none;
+        padding: 0.85rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(42, 82, 152, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(42, 82, 152, 0.4);
+            color: white;
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    .btn-cancel {
+        background: white;
+        color: #6c757d;
+        border: 2px solid #e0e6ed;
+        padding: 0.85rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-cancel:hover {
+            background: #f8f9fa;
+            border-color: #6c757d;
+            color: #495057;
+            transform: translateY(-2px);
+            text-decoration: none;
+        }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 2px solid #e0e6ed;
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border-left: 4px solid #1976d2;
+        border-radius: 8px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: start;
+        gap: 12px;
+    }
+
+        .info-box i {
+            color: #1976d2;
+            font-size: 1.3rem;
+            margin-top: 2px;
+        }
+
+    .info-box-content {
+        flex: 1;
+    }
+
+        .info-box-content strong {
+            display: block;
+            color: #0d47a1;
+            margin-bottom: 0.3rem;
+        }
+
+        .info-box-content p {
+            margin: 0;
+            color: #1565c0;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+    .price-options {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.75rem;
+    }
+
+    .price-option {
+        flex: 1;
+        padding: 1rem;
+        border: 2px solid #e0e6ed;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+        .price-option:hover {
+            border-color: #2a5298;
+            background-color: rgba(42, 82, 152, 0.05);
+        }
+
+        .price-option.active {
+            border-color: #2a5298;
+            background: linear-gradient(135deg, rgba(227, 242, 253, 0.5) 0%, rgba(187, 222, 251, 0.3) 100%);
+        }
+
+        .price-option input[type="radio"] {
+            margin-right: 8px;
+        }
+
+        .price-option label {
+            font-weight: 600;
+            color: #2c3e50;
+            cursor: pointer;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+    .price-input-wrapper {
+        margin-top: 1rem;
+        display: none;
+    }
+
+        .price-input-wrapper.active {
+            display: block;
+        }
+
+    .switch-container {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.5rem 0;
+    }
+
+    .switch-label {
+        font-weight: 600;
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+        .switch-label.active {
+            color: #28a745;
+        }
+
+    .custom-switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 30px;
+        cursor: pointer;
+    }
+
+        .custom-switch .switch-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            z-index: 2;
+            margin: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 30px;
+        pointer-events: none;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+    .custom-switch .switch-input:checked ~ .slider {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+
+        .custom-switch .switch-input:checked ~ .slider:before {
+            transform: translateX(30px);
+        }
+
+    .btn-submit.loading {
+        pointer-events: none;
+        opacity: 0.7;
+        position: relative;
+    }
+
+        .btn-submit.loading::after {
+            content: "";
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            top: 50%;
+            right: 1rem;
+            margin-top: -8px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spinner 0.6s linear infinite;
+        }
+
+    @@keyframes spinner {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .page-header {
+            padding: 1.5rem;
+        }
+
+            .page-header h3 {
+                font-size: 1.4rem;
+            }
+
+        .form-card {
+            padding: 1.5rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn-submit,
+        .btn-cancel {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .file-upload-area {
+            padding: 1.5rem;
+        }
+
+        .file-upload-icon {
+            font-size: 2rem;
+        }
+
+        .price-options {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="breadcrumb-custom">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index","Home")">
+                    <i class="fa-solid fa-house"></i> Inicio
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("List","Files")">
+                    <i class="fa-regular fa-file-pdf"></i> Plantillas
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                <i class="fa-solid fa-file-circle-plus"></i> @(isEdit ? "Editar plantilla" : "Subir plantilla")
+            </li>
+        </ol>
+    </nav>
+</div>
+
+<div class="page-header">
+    <h3>
+        <i class="fa-solid fa-@(isEdit ? "pen-to-square" : "file-circle-plus")"></i>
+        @(isEdit ? "Editar Plantilla PDF" : "Subir Plantilla PDF")
+    </h3>
+    <p>@(isEdit ? "Actualice la informacion de la plantilla" : "Cargue plantillas oficiales con precio opcional para que los profesores puedan acceder a ellas")</p>
+</div>
+
+@if (TempData["err"] != null)
+{
+    <div class="alert-custom alert-danger">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>@TempData["err"]</span>
+    </div>
+}
+@if (TempData["ok"] != null)
+{
+    <div class="alert-custom alert-success">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>@TempData["ok"]</span>
+    </div>
+}
+
+@if (!isEdit)
+{
+    <div class="info-box">
+        <i class="fa-solid fa-circle-info"></i>
+        <div class="info-box-content">
+            <strong>Informacion importante</strong>
+            <p>Puede definir si el documento es gratuito o de pago. Los profesores con acceso a la especialidad y periodo podran ver todos los documentos, pero solo podran descargar los gratuitos o aquellos que hayan pagado.</p>
+        </div>
+    </div>
+}
+
+<div class="form-card">
+    @using (Html.BeginForm(isEdit ? "Edit" : "UploadTemplate", "Files", FormMethod.Post, new { enctype = "multipart/form-data", @class = "form-upload", id = "formUpload" }))
+    {
+        @Html.AntiForgeryToken()
+
+        if (isEdit)
+        {
+            @Html.HiddenFor(m => m.Id)
+            @Html.HiddenFor(m => m.Type)
+            @Html.HiddenFor(m => m.FileName)
+            @Html.HiddenFor(m => m.StoredPath)
+            @Html.HiddenFor(m => m.FileSizeBytes)
+            @Html.HiddenFor(m => m.UploadedAtUtc)
+        }
+
+        <div class="form-section-title">
+            <i class="fa-solid fa-gear"></i>
+            Configuracion de la Plantilla
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        Especialidad
+                        <span class="required-badge">Requerido</span>
+                    </label>
+                    <select name="SpecialtyId" id="SpecialtyId" class="form-select form-select-custom" required="required">
+                        <option value="">-- Seleccione una especialidad --</option>
+                        @if (ViewBag.SpecialtyId != null)
+                        {
+                            foreach (SelectListItem item in (SelectList)ViewBag.SpecialtyId)
+                            {
+                                <option value="@item.Value" @(isEdit && Model.SpecialtyId.HasValue && item.Value == Model.SpecialtyId.ToString() ? "selected" : "")>@item.Text</option>
+                            }
+                        }
+                    </select>
+                    <div class="form-hint">
+                        <i class="fa-regular fa-lightbulb"></i>
+                        Seleccione la especialidad a la que pertenece este documento
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Periodo
+                        <span class="required-badge">Requerido</span>
+                    </label>
+                    <select name="TermId" id="TermId" class="form-select form-select-custom" required="required">
+                        <option value="">-- Seleccione un periodo --</option>
+                        @if (ViewBag.TermId != null)
+                        {
+                            foreach (var item in (IEnumerable<SelectListItem>)ViewBag.TermId)
+                            {
+                                <option value="@item.Value" @(isEdit && Model.TermId.HasValue && item.Value == Model.TermId.ToString() ? "selected" : "")>@item.Text</option>
+                            }
+                        }
+                    </select>
+                    <div class="form-hint">
+                        <i class="fa-regular fa-lightbulb"></i>
+                        Seleccione el periodo al que pertenece este documento
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="fa-solid fa-coins"></i>
+                        Precio del Documento
+                    </label>
+                    <div class="price-options">
+                        <div class="price-option @(isEdit && (!Model.PriceCRC.HasValue || Model.PriceCRC.Value == 0) ? "active" : (!isEdit ? "active" : ""))" id="optionFree">
+                            <label>
+                                <input type="radio" name="PriceType" value="free" @(isEdit && (!Model.PriceCRC.HasValue || Model.PriceCRC.Value == 0) ? "checked" : (!isEdit ? "checked" : "")) />
+                                <i class="fa-solid fa-gift"></i>
+                                Gratuito
+                            </label>
+                        </div>
+                        <div class="price-option @(isEdit && Model.PriceCRC.HasValue && Model.PriceCRC.Value > 0 ? "active" : "")" id="optionPaid">
+                            <label>
+                                <input type="radio" name="PriceType" value="paid" @(isEdit && Model.PriceCRC.HasValue && Model.PriceCRC.Value > 0 ? "checked" : "") />
+                                <i class="fa-solid fa-money-bill-wave"></i>
+                                De Pago
+                            </label>
+                        </div>
+                    </div>
+                    <div class="price-input-wrapper @(isEdit && Model.PriceCRC.HasValue && Model.PriceCRC.Value > 0 ? "active" : "")" id="priceInputWrapper">
+                        <label class="form-label-custom" style="margin-top: 1rem;">
+                            <i class="fa-solid fa-dollar-sign"></i>
+                            Monto en Colones (CRC)
+                        </label>
+                        <input type="number" name="PriceCRC" id="PriceCRC" class="form-control form-control-custom"
+                               placeholder="Ejemplo: 5000" min="0" step="0.01" value="@(isEdit && Model.PriceCRC.HasValue ? Model.PriceCRC.Value.ToString() : "")" />
+                        <div class="form-hint">
+                            <i class="fa-regular fa-lightbulb"></i>
+                            Ingrese el precio en colones que debera pagar el profesor
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="fa-regular fa-file-pdf"></i>
+                        Archivo PDF
+                        <span class="required-badge">@(isEdit ? "Opcional" : "Requerido")</span>
+                    </label>
+                    @if (isEdit)
+                    {
+                        <div class="info-box" style="margin-bottom: 1rem;">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <div class="info-box-content">
+                                <strong>Archivo actual</strong>
+                                <p>@Model.FileName (@(Model.FileSizeBytes < 1024 ? Model.FileSizeBytes + " B" : Model.FileSizeBytes < 1048576 ? (Model.FileSizeBytes / 1024.0).ToString("F2") + " KB" : (Model.FileSizeBytes / 1048576.0).ToString("F2") + " MB")). Si desea reemplazarlo, seleccione un nuevo archivo.</p>
+                            </div>
+                        </div>
+                    }
+                    <div class="file-upload-area" id="uploadArea">
+                        <i class="fa-regular fa-file-pdf file-upload-icon"></i>
+                        <div class="file-upload-text">Haga clic o arrastre un archivo PDF aqui</div>
+                        <div class="file-upload-hint">Solo se aceptan archivos en formato PDF</div>
+                    </div>
+                    <input type="file" name="file" class="file-input-hidden" id="fileInput" accept="application/pdf" @(isEdit ? "" : "required") />
+                    <div id="selectedFile" class="selected-file" style="display: none;">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span id="fileName"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="fa-solid fa-toggle-on"></i>
+                        Estado de la Plantilla
+                    </label>
+                    <div class="switch-container">
+                        <label class="custom-switch">
+                            <input type="checkbox" name="IsActive" id="chkActive" value="true" @(Model != null && Model.IsActive ? "checked" : (!isEdit ? "checked" : "")) class="switch-input" />
+                            <input type="hidden" name="IsActive" value="false" />
+                            <span class="slider"></span>
+                        </label>
+                        <span class="switch-label" id="switchLabel">@(Model != null && Model.IsActive ? "Activa" : (!isEdit ? "Activa" : "Inactiva"))</span>
+                    </div>
+                    <div class="form-hint">
+                        <i class="fa-regular fa-lightbulb"></i>
+                        Las plantillas inactivas no estaran disponibles para los profesores
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-submit" id="btnSubmit" @(isEdit ? "" : "disabled")>
+                <i class="fa-solid fa-@(isEdit ? "floppy-disk" : "upload")"></i>
+                @(isEdit ? "Guardar Cambios" : "Subir Plantilla")
+            </button>
+            <a href="@Url.Action("List","Files")" class="btn-cancel">
+                <i class="fa-solid fa-arrow-left"></i>
+                Cancelar
+            </a>
+        </div>
+    }
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var isEdit = @isEdit.ToString().ToLower();
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const selectedFile = document.getElementById('selectedFile');
+        const fileName = document.getElementById('fileName');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const formUpload = document.getElementById('formUpload');
+
+        // Switch de estado
+        const chkActive = document.getElementById('chkActive');
+        const switchLabel = document.getElementById('switchLabel');
+
+        function updateSwitchLabel() {
+            var isChecked = chkActive.checked;
+            if (isChecked) {
+                switchLabel.textContent = 'Activa';
+                switchLabel.classList.add('active');
+            } else {
+                switchLabel.textContent = 'Inactiva';
+                switchLabel.classList.remove('active');
+            }
+        }
+
+        chkActive.addEventListener('change', updateSwitchLabel);
+        updateSwitchLabel();
+
+        // Opciones de precio
+        const optionFree = document.getElementById('optionFree');
+        const optionPaid = document.getElementById('optionPaid');
+        const priceInputWrapper = document.getElementById('priceInputWrapper');
+        const priceCRCInput = document.getElementById('PriceCRC');
+        const radioFree = document.querySelector('input[value="free"]');
+        const radioPaid = document.querySelector('input[value="paid"]');
+
+        // Manejo de opciones de precio
+        optionFree.addEventListener('click', function (e) {
+            if (e.target.tagName !== 'INPUT') {
+                radioFree.checked = true;
+            }
+            optionFree.classList.add('active');
+            optionPaid.classList.remove('active');
+            priceInputWrapper.classList.remove('active');
+            priceCRCInput.value = '';
+            priceCRCInput.removeAttribute('required');
+        });
+
+        optionPaid.addEventListener('click', function (e) {
+            if (e.target.tagName !== 'INPUT') {
+                radioPaid.checked = true;
+            }
+            optionPaid.classList.add('active');
+            optionFree.classList.remove('active');
+            priceInputWrapper.classList.add('active');
+            priceCRCInput.setAttribute('required', 'required');
+        });
+
+        // Click en el area de carga
+        uploadArea.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            fileInput.click();
+        });
+
+        // Cambio de archivo
+        fileInput.addEventListener('change', function (e) {
+            e.stopPropagation();
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                if (file.type === 'application/pdf') {
+                    fileName.textContent = file.name;
+                    selectedFile.style.display = 'flex';
+                    btnSubmit.disabled = false;
+                } else {
+                    alert('Por favor seleccione un archivo PDF valido.');
+                    this.value = '';
+                    selectedFile.style.display = 'none';
+                    if (!isEdit) {
+                        btnSubmit.disabled = true;
+                    }
+                }
+            }
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.classList.remove('dragover');
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type === 'application/pdf') {
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    fileInput.files = dataTransfer.files;
+
+                    fileName.textContent = file.name;
+                    selectedFile.style.display = 'flex';
+                    btnSubmit.disabled = false;
+                } else {
+                    alert('Por favor seleccione un archivo PDF valido.');
+                }
+            }
+        });
+
+        // Validacion antes de enviar
+        formUpload.addEventListener('submit', function (e) {
+            // Si es creacion, validar que haya archivo
+            if (!isEdit) {
+                if (!fileInput.files || fileInput.files.length === 0) {
+                    e.preventDefault();
+                    alert('Por favor seleccione un archivo PDF.');
+                    return false;
+                }
+            }
+
+            // Validar precio si es de pago
+            if (radioPaid.checked) {
+                const priceValue = parseFloat(priceCRCInput.value);
+                if (isNaN(priceValue) || priceValue <= 0) {
+                    e.preventDefault();
+                    alert('Por favor ingrese un precio valido mayor a 0.');
+                    return false;
+                }
+            }
+
+            btnSubmit.classList.add('loading');
+            btnSubmit.disabled = true;
+        });
+    });
+</script>

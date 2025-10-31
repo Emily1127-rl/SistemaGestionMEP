@@ -1,0 +1,692 @@
+﻿@using Microsoft.AspNet.Identity
+@{
+    var userName = User.Identity.IsAuthenticated ? User.Identity.GetUserName() : "";
+    var isCoord = User.IsInRole("Coordinador");
+    var isProf = User.IsInRole("Profesor");
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title - Sistema de Gestión MEP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Bootstrap 5 (CDN) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    @RenderSection("styles", required: false)
+    <style>
+        :root {
+            --primary-dark: #1e3c72;
+            --primary-main: #2a5298;
+            --primary-light: #e3f2fd;
+            --accent: #667eea;
+            --text-dark: #2c3e50;
+            --text-muted: #6c757d;
+            --bg-light: #f8f9fa;
+            --bg-lighter: #ffffff;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 15px rgba(42, 82, 152, 0.15);
+            --shadow-lg: 0 8px 25px rgba(42, 82, 152, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-main) 100%);
+            box-shadow: var(--shadow-md);
+            padding: 1rem 0;
+            border-bottom: 3px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: white !important;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+            .navbar-brand i {
+                font-size: 1.6rem;
+                margin-right: 10px;
+                animation: pulse 2s ease-in-out infinite;
+            }
+
+        @@keyframes pulse {
+            0%, 100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.1)
+            }
+        }
+
+        .navbar-brand:hover {
+            transform: translateY(-2px);
+            color: white !important;
+        }
+
+        /* Carrusel de navegación (mostrar una sola sección) */
+        .nav-carousel-container {
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            max-width: calc(100% - 280px); /* Espacio para user info y logout */
+        }
+
+        .nav-carousel-wrapper {
+            display: flex;
+            width: 100%;
+        }
+
+        .nav-carousel-section {
+            /* por defecto oculta */
+            display: none;
+            flex: 0 0 100%;
+            align-items: center;
+        }
+
+            .nav-carousel-section.active {
+                display: flex; /* solo la activa se muestra */
+                animation: fadeIn 200ms ease-in;
+            }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        .nav-arrow {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            margin: 0 0.5rem;
+            z-index: 10;
+            position: relative;
+        }
+
+            .nav-arrow.visible {
+                display: flex;
+            }
+
+            .nav-arrow:hover {
+                background: rgba(255, 255, 255, 0.3);
+                transform: scale(1.15);
+                box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            }
+
+            .nav-arrow:active {
+                transform: scale(0.95);
+            }
+
+            .nav-arrow i {
+                font-size: 14px;
+            }
+
+        .nav-page-indicator {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            margin: 0 0.5rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+            .nav-link i {
+                margin-right: 6px;
+                transition: transform 0.3s ease;
+            }
+
+            .nav-link:hover {
+                background: rgba(255, 255, 255, 0.15);
+                color: white !important;
+                transform: translateY(-1px);
+            }
+
+                .nav-link:hover i {
+                    transform: scale(1.15);
+                }
+
+        .navbar-text {
+            color: rgba(255, 255, 255, 0.95) !important;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            font-weight: 600;
+            padding: 0.5rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+            .btn-logout:hover {
+                background: white;
+                color: var(--primary-main) !important;
+                border-color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            }
+
+        .navbar-toggler {
+            border-color: rgba(255, 255, 255, 0.3);
+            padding: 0.5rem;
+        }
+
+            .navbar-toggler:focus {
+                box-shadow: 0 0 0 0.2rem rgba(255,255,255,0.25);
+            }
+
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 255, 255, 1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        .logout-form {
+            display: inline;
+            margin: 0;
+        }
+
+        .container-main {
+            padding: 2.5rem 0;
+            flex: 1;
+            max-width: 1200px;
+        }
+
+        .alert {
+            border: none;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        @@keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .alert i {
+            font-size: 1.3rem;
+            margin-right: 12px;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert-info {
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+            .card:hover {
+                box-shadow: var(--shadow-md);
+            }
+
+        .card-quick {
+            transition: all 0.3s ease;
+        }
+
+            .card-quick:hover {
+                transform: translateY(-5px);
+                box-shadow: var(--shadow-lg);
+            }
+
+        footer {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-main) 100%);
+            color: rgba(255, 255, 255, 0.9);
+            padding: 2rem 0;
+            margin-top: auto;
+            box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+            footer small {
+                font-size: 0.9rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+            }
+
+            footer i {
+                color: rgba(255, 255, 255, 0.7);
+            }
+
+        .breadcrumb {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            border-radius: 8px;
+            font-weight: 500;
+            padding: 0.5rem 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-main) 100%);
+            border: none;
+            box-shadow: 0 2px 8px rgba(42, 82, 152, 0.3);
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(42, 82, 152, 0.4);
+            }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-main) 100%);
+            border-radius: 5px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--primary-dark);
+            }
+
+        /* Utilidades (por si las necesitas en otros lados) */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @@media (max-width: 991px) {
+            .navbar-nav {
+                padding-top: 1rem;
+            }
+
+            .nav-link {
+                margin: 0.25rem 0;
+            }
+
+            .navbar-text {
+                margin: 0.5rem 0;
+            }
+
+            .btn-logout {
+                margin-top: 0.5rem;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .container-main {
+                padding: 1.5rem 0;
+            }
+            /* Flechas visibles en móvil */
+            .nav-arrow {
+                display: flex;
+            }
+            /* Las secciones siguen alternando con .active */
+            .nav-carousel-section {
+                flex-direction: column;
+            }
+        }
+
+        /* Loading (por si lo usas después) */
+        .page-loading {
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+            .page-loading.active {
+                opacity: 1;
+                pointer-events: all;
+            }
+
+        /* Tablas */
+        .table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+            .table thead {
+                background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-main) 100%);
+                color: white;
+            }
+
+                .table thead th {
+                    border: none;
+                    font-weight: 600;
+                    padding: 1rem;
+                }
+
+            .table tbody tr {
+                transition: background 0.2s ease;
+            }
+
+                .table tbody tr:hover {
+                    background: var(--primary-light);
+                }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="@Url.Action("Index","Home")">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Sistema Gestión MEP</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topnav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="topnav">
+                @if (isCoord)
+                {
+                    <div class="nav-carousel-container">
+                        <button class="nav-arrow" id="navArrowLeft" type="button" aria-label="Anterior">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+
+                        <span class="nav-page-indicator" id="navPageIndicator">1/1</span>
+
+                        <div class="nav-carousel-wrapper" id="navCarousel">
+                            <!-- Sección 1 (izquierda) -->
+                            <div class="nav-carousel-section active" data-index="0" aria-hidden="false">
+                                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="@Url.Action("List","Specialty")">
+                                            <i class="fa-solid fa-layer-group"></i>Especialidades
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="@Url.Action("List","Term")">
+                                            <i class="fa-regular fa-calendar-days"></i>Periodos
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="@Url.Action("List","Access")">
+                                            <i class="fa-solid fa-list-check"></i>Accesos
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="@Url.Action("List","User")">
+                                            <i class="fa-solid fa-users"></i>Usuarios
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="@Url.Action("List","Files")">
+                                            <i class="fa-solid fa-file-pdf"></i>Plantillas
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Sección 2 (derecha) -->
+                            <div class="nav-carousel-section" data-index="1" aria-hidden="true">
+                                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="@Url.Action("MyStorage","Storage")">
+                                            <i class="fa-solid fa-cloud"></i>Mi almacenamiento
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <button class="nav-arrow visible" id="navArrowRight" type="button" aria-label="Siguiente">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                }
+                @if (isProf)
+                {
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("MyAccess","Access")">
+                                <i class="fa-solid fa-folder-open"></i>Mis accesos
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("MyCart","Cart")">
+                                <i class="fa-solid fa-shopping-cart"></i>Mi carrito
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("MyStorage","Storage")">
+                                <i class="fa-solid fa-cloud"></i> Mi almacenamiento
+                            </a>
+                        </li>
+                    </ul>
+                }
+
+                <ul class="navbar-nav">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <li class="nav-item">
+                            <span class="navbar-text">
+                                <i class="fa-regular fa-user"></i>@userName
+                            </span>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            @using (Html.BeginForm("LogOff", "Account", FormMethod.Post, new { @class = "logout-form" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-logout">
+                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                    <span>Salir</span>
+                                </button>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container container-main">
+        @RenderSection("header", required: false)
+
+        @if (TempData["ok"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>@TempData["ok"]</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["err"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>@TempData["err"]</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["info"] != null)
+        {
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>@TempData["info"]</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="text-center">
+        <small>
+            <i class="fa-regular fa-copyright"></i>
+            @DateTime.Now.Year — Sistema de Gestión MEP
+            <span class="mx-2">|</span>
+            <i class="fa-solid fa-building-columns"></i>
+            Ministerio de Educación Pública
+        </small>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @Scripts.Render("~/bundles/jquery")
+    @RenderSection("scripts", required: false)
+
+    <script>
+        // Auto-ocultar alertas después de 5 segundos
+        document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(function () {
+                var alerts = document.querySelectorAll('.alert');
+                alerts.forEach(function (alert) {
+                    var bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+        });
+
+        // Resaltar enlace activo en navbar
+        document.addEventListener('DOMContentLoaded', function () {
+            var currentPath = window.location.pathname;
+            var navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(function (link) {
+                if (link.getAttribute('href') === currentPath) {
+                    link.style.background = 'rgba(255, 255, 255, 0.2)';
+                }
+            });
+        });
+
+        // Carrusel de navegación: mostrar SOLO una sección a la vez
+        document.addEventListener('DOMContentLoaded', function () {
+            var carousel = document.getElementById('navCarousel');
+            var arrowLeft = document.getElementById('navArrowLeft');
+            var arrowRight = document.getElementById('navArrowRight');
+            var pageIndicator = document.getElementById('navPageIndicator');
+
+            if (!carousel || !arrowLeft || !arrowRight || !pageIndicator) return;
+
+            var sections = Array.prototype.slice.call(carousel.querySelectorAll('.nav-carousel-section'));
+            var totalSections = sections.length;
+            var currentSection = 0;
+
+            function render() {
+                sections.forEach(function (sec, idx) {
+                    var isActive = idx === currentSection;
+                    sec.classList.toggle('active', isActive);
+                    sec.setAttribute('aria-hidden', String(!isActive));
+                });
+                pageIndicator.textContent = (currentSection + 1) + '/' + totalSections;
+                arrowLeft.classList.toggle('visible', currentSection > 0);
+                arrowRight.classList.toggle('visible', currentSection < totalSections - 1);
+            }
+
+            arrowLeft.addEventListener('click', function (e) {
+                e.preventDefault(); e.stopPropagation();
+                if (currentSection > 0) {
+                    currentSection--;
+                    render();
+                }
+            });
+
+            arrowRight.addEventListener('click', function (e) {
+                e.preventDefault(); e.stopPropagation();
+                if (currentSection < totalSections - 1) {
+                    currentSection++;
+                    render();
+                }
+            });
+
+            // Inicial
+            render();
+        });
+    </script>
+</body>
+</html>

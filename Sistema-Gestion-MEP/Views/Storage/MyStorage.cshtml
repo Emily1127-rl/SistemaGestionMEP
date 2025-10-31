@@ -1,0 +1,1065 @@
+@model Sistema_Gestion_MEP.Controllers.MyStorageViewModel
+@{
+    ViewBag.Title = "Mi Almacenamiento";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        box-shadow: 0 4px 15px rgba(42, 82, 152, 0.2);
+    }
+
+        .page-header h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.95;
+            font-size: 0.95rem;
+        }
+
+    .breadcrumb-custom {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1.5rem;
+    }
+
+        .breadcrumb-custom .breadcrumb {
+            margin: 0;
+            background: transparent;
+            padding: 0;
+        }
+
+        .breadcrumb-custom .breadcrumb-item a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .breadcrumb-custom .breadcrumb-item a:hover {
+                color: #1e3c72;
+            }
+
+        .breadcrumb-custom .breadcrumb-item.active {
+            color: #6c757d;
+        }
+
+    .storage-quota-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .quota-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .quota-bar {
+        width: 100%;
+        height: 30px;
+        background: #e9ecef;
+        border-radius: 8px;
+        overflow: hidden;
+        position: relative;
+        margin-bottom: 0.75rem;
+    }
+
+    .quota-bar-fill {
+        height: 100%;
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        transition: width 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+        .quota-bar-fill.warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+        }
+
+        .quota-bar-fill.danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+    .quota-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    .action-toolbar {
+        background: white;
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .btn-action {
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-new-folder {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+    }
+
+        .btn-new-folder:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.3);
+            color: white;
+        }
+
+    .btn-upload {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+    }
+
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+
+    .folder-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .folder-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 2px solid transparent;
+        position: relative;
+    }
+
+        .folder-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(42, 82, 152, 0.2);
+            border-color: #2a5298;
+        }
+
+    .folder-icon-large {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+        .folder-icon-large i {
+            font-size: 2.5rem;
+            color: #856404;
+        }
+
+    .folder-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+        word-wrap: break-word;
+    }
+
+    .folder-stats {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    .folder-actions {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .folder-card:hover .folder-actions {
+        opacity: 1;
+    }
+
+    .btn-folder-delete {
+        background: #dc3545;
+        color: white;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .btn-folder-delete:hover {
+            background: #c82333;
+        }
+
+    .documents-section {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .document-item {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+        border: 1px solid #e9ecef;
+    }
+
+        .document-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transform: translateX(4px);
+        }
+
+    .document-icon-small {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+        .document-icon-small i {
+            font-size: 1.2rem;
+            color: #2a5298;
+        }
+
+    .document-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .document-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.25rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .document-meta {
+        font-size: 0.85rem;
+        color: #6c757d;
+        display: flex;
+        gap: 1rem;
+    }
+
+    .document-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-shrink: 0;
+    }
+
+    .btn-doc-action {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-preview {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        color: white;
+    }
+
+        .btn-preview:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+            color: white;
+        }
+
+    .btn-download {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+    }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+    }
+
+        .btn-delete:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #6c757d;
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #dee2e6;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h4 {
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+    .modal-content {
+        background: white;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        padding: 2rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+        margin-bottom: 1.5rem;
+    }
+
+        .modal-header h5 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+    .modal-body {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e0e6ed;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+        .form-control:focus {
+            border-color: #2a5298;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+    .modal-footer {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+    }
+
+    .btn-modal {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+    }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.3);
+        }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+    .preview-modal {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.9);
+    }
+
+        .preview-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+    .preview-content {
+        background: white;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 1200px;
+        height: 90vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .preview-header {
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border-radius: 12px 12px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .preview-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .preview-close {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+        .preview-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+    .preview-body {
+        flex: 1;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .preview-iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    .preview-loading {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+    }
+
+        .preview-loading i {
+            font-size: 3rem;
+            color: #2a5298;
+            animation: spin 1s linear infinite;
+        }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .folder-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        }
+
+        .action-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-action {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .document-item {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .document-actions {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .btn-doc-action {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .preview-content {
+            width: 95%;
+            height: 95vh;
+        }
+    }
+</style>
+
+<div class="breadcrumb-custom">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index","Home")">
+                    <i class="fa-solid fa-house"></i> Inicio
+                </a>
+            </li>
+
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("MyStorage","Storage")">
+                    <i class="fa-solid fa-cloud"></i> Mi Almacenamiento
+                </a>
+            </li>
+
+            <li class="breadcrumb-item @(Model.CurrentFolderId.HasValue ? "" : "active")"
+                @(Model.CurrentFolderId.HasValue ? "" : "aria-current=\"page\"")>
+                @if (Model.CurrentFolderId.HasValue)
+                {
+                    <a href="@Url.Action("MyStorage","Storage")">
+                        <i class="fa-solid fa-folder"></i> Raíz
+                    </a>
+                }
+                else
+                {
+                    <i class="fa-solid fa-folder-open"></i><text> Raíz</text>
+                }
+            </li>
+
+            @if (Model.Breadcrumb != null && Model.Breadcrumb.Any())
+            {
+                for (int i = 0; i < Model.Breadcrumb.Count; i++)
+                {
+                    var item = Model.Breadcrumb[i];
+                    var isLast = (i == Model.Breadcrumb.Count - 1);
+
+                    <li class="breadcrumb-item @(isLast ? "active" : "")"
+                        @(isLast ? "aria-current=\"page\"" : "")>
+                        @if (isLast)
+                        {
+                            <i class="fa-solid fa-folder-open"></i>
+                            <text> @Html.Encode(item.FolderName)</text>
+                        }
+                        else
+                        {
+                            <a href="@Url.Action("MyStorage","Storage", new { folderId = item.FolderId })">
+                                <i class="fa-solid fa-folder"></i>
+                                @Html.Encode(item.FolderName)
+                            </a>
+                        }
+                    </li>
+                }
+            }
+        </ol>
+    </nav>
+</div>
+
+<div class="page-header">
+    <h3>
+        <i class="fa-solid fa-cloud"></i>
+        Mi Almacenamiento Personal
+    </h3>
+    <p>Organice y administre sus documentos en carpetas personalizadas</p>
+</div>
+
+<div class="storage-quota-card">
+    <div class="quota-title">
+        <i class="fa-solid fa-database"></i>
+        Espacio de Almacenamiento
+    </div>
+    <div class="quota-bar">
+        <div class="quota-bar-fill @(Model.UsagePercentage >= 90 ? "danger" : Model.UsagePercentage >= 75 ? "warning" : "")"
+             style="width: @(Model.UsagePercentage + "%")">
+            @(Model.UsagePercentage)%
+        </div>
+    </div>
+    <div class="quota-info">
+        <span>
+            <i class="fa-solid fa-hard-drive"></i>
+            Usado: @string.Format("{0:0.##} MB", Model.CurrentUsageBytes / 1024.0 / 1024.0)
+        </span>
+        <span>
+            <i class="fa-solid fa-chart-pie"></i>
+            Disponible: @string.Format("{0:0.##} MB", (Model.MaxStorageBytes - Model.CurrentUsageBytes) / 1024.0 / 1024.0)
+        </span>
+        <span>
+            <i class="fa-solid fa-server"></i>
+            Total: @string.Format("{0:0.##} MB", Model.MaxStorageBytes / 1024.0 / 1024.0)
+        </span>
+    </div>
+</div>
+
+<div class="action-toolbar">
+    <button class="btn-action btn-new-folder" onclick="showNewFolderModal()">
+        <i class="fa-solid fa-folder-plus"></i>
+        Nueva Carpeta
+    </button>
+    <button class="btn-action btn-upload" onclick="document.getElementById('fileInput').click()">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        Subir Documento
+    </button>
+    @if (Model.CurrentFolderId.HasValue && Model.Breadcrumb != null && Model.Breadcrumb.Any())
+    {
+        var parentFolderId = Model.Breadcrumb.Count > 1 ? (int?)Model.Breadcrumb[Model.Breadcrumb.Count - 2].FolderId : null;
+        <a href="@Url.Action("MyStorage","Storage", new { folderId = parentFolderId })"
+           class="btn-action" style="background: #6c757d; color: white; margin-left: auto;">
+            <i class="fa-solid fa-arrow-left"></i>
+            Volver
+        </a>
+    }
+</div>
+
+@if (Model.Folders != null && Model.Folders.Any())
+{
+    <div class="folder-grid">
+        @foreach (var folder in Model.Folders)
+        {
+            <div class="folder-card" onclick="navigateToFolder(@folder.Id)">
+                <div class="folder-actions" onclick="event.stopPropagation()">
+                    <button class="btn-folder-delete" onclick="deleteFolder(@folder.Id, '@Html.Raw(folder.FolderName.Replace("'", "\\'"))')">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+                <div class="folder-icon-large">
+                    <i class="fa-solid fa-folder"></i>
+                </div>
+                <div class="folder-name">@folder.FolderName</div>
+                <div class="folder-stats">
+                    @folder.FileCount archivo(s)<br>
+                    <small>@folder.CreatedAtUtc.ToLocalTime().ToString("dd/MM/yyyy")</small>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="documents-section">
+    <h5 class="section-title">
+        <i class="fa-solid fa-file-lines"></i>
+        Documentos @(Model.CurrentFolderId.HasValue ? "en esta carpeta" : "en raíz")
+    </h5>
+
+    @if (Model.Documents != null && Model.Documents.Any())
+    {
+        foreach (var doc in Model.Documents)
+        {
+            <div class="document-item">
+                <div class="document-icon-small">
+                    <i class="fa-regular fa-file-pdf"></i>
+                </div>
+                <div class="document-info">
+                    <div class="document-name" title="@doc.FileName">@doc.FileName</div>
+                    <div class="document-meta">
+                        <span>
+                            <i class="fa-solid fa-weight-scale"></i>
+                            @string.Format("{0:0.##} KB", doc.FileSizeBytes / 1024.0)
+                        </span>
+                        <span>
+                            <i class="fa-regular fa-clock"></i>
+                            @doc.UploadedAtUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                        </span>
+                    </div>
+                </div>
+                <div class="document-actions">
+                    <button onclick="previewDocument(@doc.Id, '@Html.Raw(doc.FileName.Replace("'", "\\'"))')" class="btn-doc-action btn-preview">
+                        <i class="fa-solid fa-eye"></i>
+                        Vista Previa
+                    </button>
+                    <a href="@Url.Action("DownloadPersonal", "Storage", new { id = doc.Id })"
+                       class="btn-doc-action btn-download">
+                        <i class="fa-solid fa-download"></i>
+                        Descargar
+                    </a>
+                    @using (Html.BeginForm("DeleteDocument", "Storage", FormMethod.Post, new { style = "margin: 0;" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="documentId" value="@doc.Id" />
+                        <input type="hidden" name="currentFolderId" value="@Model.CurrentFolderId" />
+                        <button type="submit" class="btn-doc-action btn-delete"
+                                onclick="return confirm('¿Está seguro de eliminar este documento? Esta acción no se puede deshacer.')">
+                            <i class="fa-solid fa-trash"></i>
+                            Eliminar
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fa-solid fa-folder-open"></i>
+            <h4>No hay documentos aquí</h4>
+            <p>Suba documentos para empezar a organizar su almacenamiento.</p>
+        </div>
+    }
+</div>
+
+<!-- Hidden file input -->
+@using (Html.BeginForm("UploadDocument", "Storage", FormMethod.Post, new { enctype = "multipart/form-data", id = "uploadForm" }))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="folderId" value="@Model.CurrentFolderId" />
+    <input type="file" id="fileInput" name="file" accept=".pdf" style="display: none;" onchange="document.getElementById('uploadForm').submit();" />
+}
+
+<!-- Modal Nueva Carpeta -->
+<div class="modal" id="newFolderModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5>
+                <i class="fa-solid fa-folder-plus"></i>
+                Nueva Carpeta
+            </h5>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Nombre de la carpeta</label>
+                <input type="text" id="folderNameInput" class="form-control"
+                       placeholder="Ingrese el nombre de la carpeta" maxlength="200" />
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal btn-secondary" onclick="closeNewFolderModal()">
+                Cancelar
+            </button>
+            <button class="btn-modal btn-primary" onclick="createFolder()">
+                <i class="fa-solid fa-check"></i>
+                Crear Carpeta
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Vista Previa -->
+<div class="preview-modal" id="previewModal">
+    <div class="preview-content">
+        <div class="preview-header">
+            <div class="preview-title">
+                <i class="fa-solid fa-eye"></i>
+                <span id="previewDocName">Vista Previa</span>
+            </div>
+            <button class="preview-close" onclick="closePreview()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <div class="preview-body">
+            <div class="preview-loading" id="previewLoading">
+                <i class="fa-solid fa-spinner"></i>
+                <p>Cargando documento...</p>
+            </div>
+            <iframe class="preview-iframe" id="previewIframe" style="display: none;"></iframe>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var antiForgeryToken = '@Html.AntiForgeryToken()';
+        var currentFolderId = @(Model.CurrentFolderId.HasValue ? Model.CurrentFolderId.Value.ToString() : "null");
+
+        function showNewFolderModal() {
+            document.getElementById('newFolderModal').classList.add('show');
+            document.getElementById('folderNameInput').value = '';
+            document.getElementById('folderNameInput').focus();
+        }
+
+        function closeNewFolderModal() {
+            document.getElementById('newFolderModal').classList.remove('show');
+        }
+
+        function createFolder() {
+            var folderName = document.getElementById('folderNameInput').value.trim();
+
+            if (!folderName) {
+                alert('Debe ingresar un nombre para la carpeta.');
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append('folderName', folderName);
+            formData.append('parentFolderId', currentFolderId || '');
+
+            var tokenInput = document.createElement('div');
+            tokenInput.innerHTML = antiForgeryToken;
+            var tokenValue = tokenInput.querySelector('input[name="__RequestVerificationToken"]').value;
+            formData.append('__RequestVerificationToken', tokenValue);
+
+            fetch('@Url.Action("CreateFolder", "Storage")', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Éxito',
+                            text: data.message,
+                            timer: 1500,
+                            showConfirmButton: false
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        alert(data.message);
+                        location.reload();
+                    }
+                } else {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: data.message
+                        });
+                    } else {
+                        alert(data.message);
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ocurrió un error al crear la carpeta');
+            });
+        }
+
+        function navigateToFolder(folderId) {
+            window.location.href = '@Url.Action("MyStorage", "Storage")?folderId=' + folderId;
+        }
+
+        function deleteFolder(folderId, folderName) {
+            // Mensaje de confirmación actualizado para reflejar eliminación recursiva
+            if (!confirm('¿Está seguro de eliminar la carpeta "' + folderName + '"?\n\nADVERTENCIA: Se eliminarán todos los archivos y subcarpetas dentro de esta carpeta. Esta acción no se puede deshacer.')) {
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append('folderId', folderId);
+
+            var tokenInput = document.createElement('div');
+            tokenInput.innerHTML = antiForgeryToken;
+            var tokenValue = tokenInput.querySelector('input[name="__RequestVerificationToken"]').value;
+            formData.append('__RequestVerificationToken', tokenValue);
+
+            fetch('@Url.Action("DeleteFolder", "Storage")', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Éxito',
+                            text: data.message,
+                            timer: 1500,
+                            showConfirmButton: false
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        alert(data.message);
+                        location.reload();
+                    }
+                } else {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: data.message
+                        });
+                    } else {
+                        alert(data.message);
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ocurrió un error al eliminar la carpeta');
+            });
+        }
+
+        function previewDocument(documentId, fileName) {
+            var modal = document.getElementById('previewModal');
+            var iframe = document.getElementById('previewIframe');
+            var loading = document.getElementById('previewLoading');
+            var docName = document.getElementById('previewDocName');
+
+            docName.textContent = fileName;
+            modal.classList.add('show');
+            loading.style.display = 'block';
+            iframe.style.display = 'none';
+
+            var previewUrl = '@Url.Action("PreviewPersonal", "Storage")?id=' + documentId;
+            iframe.src = previewUrl;
+
+            iframe.onload = function() {
+                loading.style.display = 'none';
+                iframe.style.display = 'block';
+            };
+        }
+
+        function closePreview() {
+            var modal = document.getElementById('previewModal');
+            var iframe = document.getElementById('previewIframe');
+
+            modal.classList.remove('show');
+            iframe.src = '';
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('newFolderModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeNewFolderModal();
+            }
+        });
+
+        document.getElementById('previewModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePreview();
+            }
+        });
+
+        // Cerrar modal con ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeNewFolderModal();
+                closePreview();
+            }
+        });
+
+        // Crear carpeta con Enter
+        document.getElementById('folderNameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                createFolder();
+            }
+        });
+    </script>
+}

@@ -1,0 +1,861 @@
+@model Sistema_Gestion_MEP.Controllers.UserFormViewModel
+@{
+    var isEdit = !string.IsNullOrEmpty(Model.Id);
+    ViewBag.Title = isEdit ? "Editar Usuario" : "Crear Usuario";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        box-shadow: 0 4px 15px rgba(42, 82, 152, 0.2);
+    }
+
+        .page-header h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.95;
+            font-size: 0.95rem;
+        }
+
+    .breadcrumb-custom {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1.5rem;
+    }
+
+        .breadcrumb-custom .breadcrumb {
+            margin: 0;
+            background: transparent;
+            padding: 0;
+        }
+
+        .breadcrumb-custom .breadcrumb-item a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .breadcrumb-custom .breadcrumb-item a:hover {
+                color: #1e3c72;
+            }
+
+        .breadcrumb-custom .breadcrumb-item.active {
+            color: #6c757d;
+        }
+
+    .form-card {
+        background: white;
+        border-radius: 12px;
+        padding: 2.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+    }
+
+    .form-section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #e0e6ed;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .form-section-title i {
+            color: #2a5298;
+            font-size: 1.3rem;
+        }
+
+    .form-group-custom {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.6rem;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .form-label-custom i {
+            color: #2a5298;
+            font-size: 1rem;
+        }
+
+        .form-label-custom .required-badge {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            color: #c62828;
+            padding: 0.15rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .form-label-custom .optional-badge {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            color: #1976d2;
+            padding: 0.15rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-left: auto;
+        }
+
+    .form-control-custom,
+    .form-select-custom {
+        border: 2px solid #e0e6ed;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background-color: #f8f9fa;
+    }
+
+        .form-control-custom:focus,
+        .form-select-custom:focus {
+            border-color: #2a5298;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+            outline: none;
+        }
+
+        .form-control-custom:disabled {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+
+    .validation-error {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .validation-summary {
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        border-left: 4px solid #dc3545;
+        border-radius: 8px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 1.5rem;
+    }
+
+        .validation-summary ul {
+            margin: 0;
+            padding-left: 1.5rem;
+        }
+
+        .validation-summary li {
+            color: #721c24;
+            margin: 0.3rem 0;
+        }
+
+    .form-hint {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-top: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .form-hint i {
+            font-size: 0.9rem;
+        }
+
+    .info-box {
+        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        border-left: 4px solid #2e7d32;
+        border-radius: 8px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: start;
+        gap: 12px;
+    }
+
+        .info-box i {
+            color: #2e7d32;
+            font-size: 1.3rem;
+            margin-top: 2px;
+        }
+
+        .info-box.warning {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            border-left-color: #e65100;
+        }
+
+            .info-box.warning i {
+                color: #e65100;
+            }
+
+    .info-box-content {
+        flex: 1;
+    }
+
+        .info-box-content strong {
+            display: block;
+            color: #1b5e20;
+            margin-bottom: 0.3rem;
+        }
+
+    .info-box.warning .info-box-content strong {
+        color: #e65100;
+    }
+
+    .info-box-content p {
+        margin: 0;
+        color: #2e7d32;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .info-box.warning .info-box-content p {
+        color: #e65100;
+    }
+
+    .roles-checkbox-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .role-checkbox-item {
+        background: #f8f9fa;
+        border: 2px solid #e0e6ed;
+        border-radius: 8px;
+        padding: 1rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+        .role-checkbox-item:hover {
+            background: white;
+            border-color: #2a5298;
+            transform: translateY(-2px);
+        }
+
+        .role-checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            margin-right: 10px;
+            accent-color: #2a5298;
+        }
+
+        .role-checkbox-item label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            margin: 0;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+            .role-checkbox-item label i {
+                margin-right: 8px;
+                color: #2a5298;
+                font-size: 1.1rem;
+            }
+
+        .role-checkbox-item input[type="checkbox"]:checked + label {
+            color: #2a5298;
+            font-weight: 600;
+        }
+
+    .switch-container {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: transparent;
+        border-radius: 8px;
+        border: none;
+    }
+
+    .switch-label {
+        font-weight: 600;
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+        .switch-label.active {
+            color: #28a745;
+        }
+
+    .custom-switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 30px;
+        cursor: pointer;
+    }
+
+        .custom-switch .switch-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            z-index: 2;
+            margin: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 30px;
+        pointer-events: none;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+    .custom-switch .switch-input:checked ~ .slider {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+
+        .custom-switch .switch-input:checked ~ .slider:before {
+            transform: translateX(30px);
+        }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 2px solid #e0e6ed;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border: none;
+        padding: 0.85rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(42, 82, 152, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(42, 82, 152, 0.4);
+            color: white;
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+    .btn-cancel {
+        background: white;
+        color: #6c757d;
+        border: 2px solid #e0e6ed;
+        padding: 0.85rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-cancel:hover {
+            background: #f8f9fa;
+            border-color: #6c757d;
+            color: #495057;
+            transform: translateY(-2px);
+            text-decoration: none;
+        }
+
+    .password-toggle {
+        position: relative;
+    }
+
+        .password-toggle input {
+            padding-right: 3rem;
+        }
+
+        .password-toggle .toggle-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6c757d;
+            transition: color 0.3s ease;
+        }
+
+            .password-toggle .toggle-icon:hover {
+                color: #2a5298;
+            }
+
+    .btn-submit.loading {
+        pointer-events: none;
+        opacity: 0.7;
+        position: relative;
+    }
+
+        .btn-submit.loading::after {
+            content: "";
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            top: 50%;
+            right: 1rem;
+            margin-top: -8px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spinner 0.6s linear infinite;
+        }
+
+    @@keyframes spinner {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .page-header {
+            padding: 1.5rem;
+        }
+
+            .page-header h3 {
+                font-size: 1.4rem;
+            }
+
+        .form-card {
+            padding: 1.5rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn-submit,
+        .btn-cancel {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .roles-checkbox-group {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="breadcrumb-custom">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index","Home")">
+                    <i class="fa-solid fa-house"></i> Inicio
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("List","User")">
+                    <i class="fa-solid fa-users"></i> Usuarios
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                <i class="fa-solid fa-user-@(isEdit ? "pen" : "plus")"></i> @(isEdit ? "Editar" : "Crear") Usuario
+            </li>
+        </ol>
+    </nav>
+</div>
+
+<div class="page-header">
+    <h3>
+        <i class="fa-solid fa-user-@(isEdit ? "pen" : "plus")"></i>
+        @(isEdit ? "Editar Usuario" : "Crear Nuevo Usuario")
+    </h3>
+    <p>@(isEdit ? "Actualice la información del usuario" : "Complete el formulario para crear un nuevo usuario")</p>
+</div>
+
+@if (isEdit)
+{
+    <div class="info-box warning">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div class="info-box-content">
+            <strong>Cambio de Contraseña</strong>
+            <p>Solo complete los campos de contraseña si desea cambiarla. Si los deja vacíos, la contraseña actual se mantendrá sin cambios.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="info-box">
+        <i class="fa-solid fa-circle-info"></i>
+        <div class="info-box-content">
+            <strong>Nuevo Usuario</strong>
+            <p>El usuario recibirá las credenciales para acceder al sistema. Asegúrese de asignar los roles apropiados según las responsabilidades del usuario.</p>
+        </div>
+    </div>
+}
+
+<div class="form-card">
+    @using (Html.BeginForm(isEdit ? "Edit" : "Create", "User", FormMethod.Post, new { @class = "form-user", id = "formUser" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "validation-summary" })
+
+        if (isEdit)
+        {
+            @Html.HiddenFor(m => m.Id)
+        }
+
+        <div class="form-section-title">
+            <i class="fa-solid fa-user-gear"></i>
+            Información del Usuario
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="fa-solid fa-envelope"></i>
+                        Correo Electrónico
+                        <span class="required-badge">Requerido</span>
+                    </label>
+                    @if (isEdit)
+                    {
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control form-control-custom", type = "email", disabled = "disabled" })
+                        @Html.HiddenFor(m => m.Email)
+                        <div class="form-hint">
+                            <i class="fa-regular fa-lightbulb"></i>
+                            El correo electrónico no puede ser modificado
+                        </div>
+                    }
+                    else
+                    {
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control form-control-custom", type = "email", placeholder = "usuario@example.com" })
+                        <div class="form-hint">
+                            <i class="fa-regular fa-lightbulb"></i>
+                            Este será el nombre de usuario para iniciar sesión
+                        </div>
+                    }
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "validation-error" })
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="fa-solid fa-user"></i>
+                        Nombre Completo
+                        <span class="required-badge">Requerido</span>
+                    </label>
+                    @Html.TextBoxFor(m => m.FullName, new { @class = "form-control form-control-custom", placeholder = "Ingrese el nombre completo" })
+                    @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "validation-error" })
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="fa-solid fa-toggle-on"></i>
+                        Estado de la Cuenta
+                    </label>
+                    <div class="switch-container">
+                        <label class="custom-switch">
+                            <input type="checkbox" name="IsActive" id="chkActive" value="true" @(Model.IsActive ? "checked" : "") class="switch-input" />
+                            <input type="hidden" name="IsActive" value="false" />
+                            <span class="slider"></span>
+                        </label>
+                        <span class="switch-label" id="switchLabel">@(Model.IsActive ? "Activo" : "Inactivo")</span>
+                    </div>
+                    <div class="form-hint">
+                        <i class="fa-regular fa-lightbulb"></i>
+                        Los usuarios inactivos no pueden acceder al sistema
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section-title mt-4">
+            <i class="fa-solid fa-key"></i>
+            @(isEdit ? "Cambiar Contraseña" : "Credenciales de Acceso")
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="fa-solid fa-lock"></i>
+                        @(isEdit ? "Nueva Contraseña" : "Contraseña")
+                        @if (isEdit)
+                        {
+                            <span class="optional-badge">Opcional</span>
+                        }
+                        else
+                        {
+                            <span class="required-badge">Requerido</span>
+                        }
+                    </label>
+                    <div class="password-toggle">
+                        @if (isEdit)
+                        {
+                            @Html.PasswordFor(m => m.NewPassword, new { @class = "form-control form-control-custom", id = "newPassword", placeholder = "Dejar vacío para no cambiar" })
+                        }
+                        else
+                        {
+                            @Html.PasswordFor(m => m.Password, new { @class = "form-control form-control-custom", id = "password", placeholder = "Mínimo 6 caracteres" })
+                        }
+                        <i class="toggle-icon fa-solid fa-eye" onclick="togglePassword('@(isEdit ? "newPassword" : "password")', this)"></i>
+                    </div>
+                    @if (isEdit)
+                    {
+                        @Html.ValidationMessageFor(m => m.NewPassword, "", new { @class = "validation-error" })
+                        <div class="form-hint">
+                            <i class="fa-regular fa-lightbulb"></i>
+                            Mínimo 6 caracteres. Dejar vacío para mantener la actual
+                        </div>
+                    }
+                    else
+                    {
+                        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "validation-error" })
+                        <div class="form-hint">
+                            <i class="fa-regular fa-lightbulb"></i>
+                            Mínimo 6 caracteres
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="fa-solid fa-lock"></i>
+                        Confirmar Contraseña
+                        @if (isEdit)
+                        {
+                            <span class="optional-badge">Opcional</span>
+                        }
+                        else
+                        {
+                            <span class="required-badge">Requerido</span>
+                        }
+                    </label>
+                    <div class="password-toggle">
+                        @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control form-control-custom", id = "confirmPassword", placeholder = isEdit ? "Confirmar nueva contraseña" : "Confirmar contraseña" })
+                        <i class="toggle-icon fa-solid fa-eye" onclick="togglePassword('confirmPassword', this)"></i>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "validation-error" })
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section-title mt-4">
+            <i class="fa-solid fa-id-badge"></i>
+            Roles del Usuario
+        </div>
+
+        <div class="roles-checkbox-group">
+            @foreach (var role in ViewBag.Roles)
+            {
+                <div class="role-checkbox-item">
+                    <input type="checkbox" name="SelectedRoles" value="@role.Value" id="role_@role.Value" @(role.Selected ? "checked" : "") />
+                    <label for="role_@role.Value">
+                        <i class="fa-solid @(role.Text == "Coordinador" ? "fa-user-tie" : "fa-chalkboard-user")"></i>
+                        @role.Text
+                    </label>
+                </div>
+            }
+        </div>
+
+        if (!isEdit)
+        {
+            <div class="form-hint mt-2">
+                <i class="fa-regular fa-lightbulb"></i>
+                Seleccione al menos un rol para el usuario
+            </div>
+        }
+
+        <div class="form-actions">
+            <button type="submit" class="btn-submit" id="btnSubmit">
+                <i class="fa-solid fa-floppy-disk"></i>
+                @(isEdit ? "Guardar Cambios" : "Crear Usuario")
+            </button>
+            <a href="@Url.Action("List","User")" class="btn-cancel">
+                <i class="fa-solid fa-arrow-left"></i>
+                Cancelar
+            </a>
+        </div>
+    }
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+        function togglePassword(fieldId, icon) {
+            var field = document.getElementById(fieldId);
+            if (field.type === "password") {
+                field.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                field.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+
+        $(document).ready(function () {
+            var isEdit = @isEdit.ToString().ToLower();
+
+            function updateSwitchLabel() {
+                var isChecked = $('#chkActive').is(':checked');
+                var label = $('#switchLabel');
+                if (isChecked) {
+                    label.text('Activo').addClass('active');
+                } else {
+                    label.text('Inactivo').removeClass('active');
+                }
+            }
+
+            $('#chkActive').on('change', updateSwitchLabel);
+            updateSwitchLabel();
+
+            function validatePasswordMatch() {
+                var password = isEdit ? $('#newPassword').val() : $('#password').val();
+                var confirm = $('#confirmPassword').val();
+                if (confirm) {
+                    if (password !== confirm) {
+                        $('#confirmPassword')[0].setCustomValidity('Las contraseñas no coinciden');
+                        return false;
+                    } else {
+                        $('#confirmPassword')[0].setCustomValidity('');
+                        return true;
+                    }
+                } else {
+                    $('#confirmPassword')[0].setCustomValidity('');
+                    return true;
+                }
+            }
+
+            $('#confirmPassword').on('input', validatePasswordMatch);
+            $('#password, #newPassword').on('input', validatePasswordMatch);
+
+            $('#formUser').on('submit', function (e) {
+                if (!isEdit) {
+                    var password = $('#password').val();
+                    var confirm = $('#confirmPassword').val();
+                    if (!password) {
+                        alert('La contraseña es requerida');
+                        $('#password').focus();
+                        return false;
+                    }
+                    if (!confirm) {
+                        alert('Debe confirmar la contraseña');
+                        $('#confirmPassword').focus();
+                        return false;
+                    }
+                    if (password !== confirm) {
+                        alert('Las contraseñas no coinciden');
+                        $('#confirmPassword').focus();
+                        return false;
+                    }
+                } else {
+                    var newPassword = $('#newPassword').val();
+                    var confirm = $('#confirmPassword').val();
+                    if (newPassword || confirm) {
+                        if (newPassword !== confirm) {
+                            alert('Las contraseñas no coinciden');
+                            $('#confirmPassword').focus();
+                            return false;
+                        }
+                        if (newPassword && newPassword.length < 6) {
+                            alert('La contraseña debe tener al menos 6 caracteres');
+                            $('#newPassword').focus();
+                            return false;
+                        }
+                    }
+                }
+
+                var email = $('input[name="Email"]').not('[type="hidden"]').val();
+                if (!email) {
+                    alert('El correo electrónico es requerido');
+                    $('input[name="Email"]').focus();
+                    return false;
+                }
+
+                var fullName = $('input[name="FullName"]').val();
+                if (!fullName) {
+                    alert('El nombre completo es requerido');
+                    $('input[name="FullName"]').focus();
+                    return false;
+                }
+
+                var roles = [];
+                $('input[name="SelectedRoles"]:checked').each(function () {
+                    roles.push($(this).next('label').text().trim());
+                });
+
+                var isActive = $('#chkActive').is(':checked');
+                var mensaje = isEdit ? '¿Está seguro de actualizar este usuario?\n\n' : '¿Está seguro de crear este usuario?\n\n';
+                mensaje += 'Email: ' + email + '\n';
+                mensaje += 'Nombre: ' + fullName + '\n';
+                mensaje += 'Estado: ' + (isActive ? 'Activo' : 'Inactivo') + '\n';
+                mensaje += 'Roles: ' + (roles.length > 0 ? roles.join(', ') : 'Ninguno');
+
+                if (isEdit) {
+                    var newPassword = $('#newPassword').val();
+                    if (newPassword) {
+                        mensaje += '\n\nSe cambiará la contraseña del usuario';
+                    }
+                }
+
+                if (!confirm(mensaje)) {
+                    return false;
+                }
+
+                $('#btnSubmit').addClass('loading');
+                return true;
+            });
+        });
+    </script>
+}

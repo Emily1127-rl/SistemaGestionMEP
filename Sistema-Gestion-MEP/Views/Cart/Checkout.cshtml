@@ -1,0 +1,553 @@
+@model List<Sistema_Gestion_MEP.Controllers.CheckoutItemViewModel>
+@{
+    ViewBag.Title = "Procesar Pago";
+    var itemCount = ViewBag.ItemCount;
+    var total = ViewBag.Total;
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        box-shadow: 0 4px 15px rgba(42, 82, 152, 0.2);
+    }
+
+        .page-header h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.95;
+            font-size: 0.95rem;
+        }
+
+    .breadcrumb-custom {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 1.5rem;
+    }
+
+        .breadcrumb-custom .breadcrumb {
+            margin: 0;
+            background: transparent;
+            padding: 0;
+        }
+
+        .breadcrumb-custom .breadcrumb-item a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .breadcrumb-custom .breadcrumb-item a:hover {
+                color: #1e3c72;
+            }
+
+        .breadcrumb-custom .breadcrumb-item.active {
+            color: #6c757d;
+        }
+
+    .checkout-container {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 1.5rem;
+    }
+
+    .payment-form-card {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #e0e6ed;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border-left: 4px solid #ffc107;
+        border-radius: 8px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: start;
+        gap: 12px;
+    }
+
+        .info-box i {
+            color: #856404;
+            font-size: 1.3rem;
+            margin-top: 2px;
+        }
+
+        .info-box strong {
+            display: block;
+            color: #856404;
+            margin-bottom: 0.3rem;
+        }
+
+        .info-box p {
+            margin: 0;
+            color: #856404;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+    .form-group-custom {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.6rem;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .required-mark {
+        color: #dc3545;
+        font-weight: 700;
+        margin-left: 4px;
+    }
+
+    .form-control-custom {
+        border: 2px solid #e0e6ed;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background-color: #f8f9fa;
+        width: 100%;
+    }
+
+        .form-control-custom:focus {
+            border-color: #2a5298;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+            outline: none;
+        }
+
+    .form-hint {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-top: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .form-hint i {
+            color: #2a5298;
+        }
+
+    .order-summary {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        height: fit-content;
+        position: sticky;
+        top: 20px;
+    }
+
+    .summary-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #e0e6ed;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 0.9rem;
+    }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+    .summary-item-name {
+        color: #2c3e50;
+        font-weight: 500;
+        flex: 1;
+    }
+
+        .summary-item-name i {
+            color: #2a5298;
+        }
+
+    .summary-item-price {
+        color: #6c757d;
+        font-weight: 600;
+        margin-left: 1rem;
+    }
+
+    .summary-item-price-free {
+        color: #28a745;
+        font-weight: 600;
+        margin-left: 1rem;
+    }
+
+    .summary-total-box {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .summary-total-label {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1976d2;
+    }
+
+    .summary-total-value {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #0d47a1;
+    }
+
+    .btn-pay {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        border: none;
+        padding: 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        width: 100%;
+        transition: all 0.3s ease;
+        margin-top: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 1rem;
+    }
+
+        .btn-pay:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-pay:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    .btn-back {
+        background: white;
+        color: #6c757d;
+        border: 2px solid #e0e6ed;
+        padding: 0.75rem;
+        border-radius: 8px;
+        font-weight: 500;
+        width: 100%;
+        transition: all 0.3s ease;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+        .btn-back:hover {
+            background: #f8f9fa;
+            border-color: #6c757d;
+            transform: translateY(-2px);
+            color: #6c757d;
+        }
+
+    .btn-generate {
+        background: white;
+        color: #2a5298;
+        border: 2px solid #2a5298;
+        padding: 0.75rem;
+        border-radius: 8px;
+        font-weight: 500;
+        width: 100%;
+        transition: all 0.3s ease;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+        .btn-generate:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+
+    .security-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0.75rem;
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        border-radius: 8px;
+        margin-top: 1rem;
+        font-size: 0.85rem;
+        color: #155724;
+    }
+
+        .security-badge i {
+            font-size: 1.2rem;
+        }
+
+    @@media (max-width: 992px) {
+        .checkout-container {
+            grid-template-columns: 1fr;
+        }
+
+        .order-summary {
+            position: static;
+        }
+    }
+</style>
+
+<div class="breadcrumb-custom">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index","Home")">
+                    <i class="fa-solid fa-house"></i> Inicio
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("MyAccess","Access")">
+                    <i class="fa-solid fa-file-lines"></i> Mis Accesos
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("MyCart","Cart")">
+                    <i class="fa-solid fa-shopping-cart"></i> Mi Carrito
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                <i class="fa-solid fa-credit-card"></i> Procesar Pago
+            </li>
+        </ol>
+    </nav>
+</div>
+
+<div class="page-header">
+    <h3>
+        <i class="fa-solid fa-credit-card"></i>
+        Procesar Pago
+    </h3>
+    <p>Complete la informacion para simular el pago de sus documentos</p>
+</div>
+
+<div class="checkout-container">
+    <div class="payment-form-card">
+        <div class="info-box">
+            <i class="fa-solid fa-circle-info"></i>
+            <div>
+                <strong>Simulacion de Pago</strong>
+                <p>Este es un sistema de simulacion. Ingrese una referencia de pago ficticia para completar la transaccion. Los documentos estaran disponibles inmediatamente despues del pago.</p>
+            </div>
+        </div>
+
+        @using (Html.BeginForm("ProcessPayment", "Cart", FormMethod.Post, new { id = "paymentForm" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="form-section-title">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                Informacion de Pago
+            </div>
+
+            <div class="form-group-custom">
+                <label class="form-label-custom">
+                    <i class="fa-solid fa-hashtag"></i>
+                    Referencia de Pago
+                    <span class="required-mark">*</span>
+                </label>
+                <input type="text"
+                       name="paymentReference"
+                       id="paymentReference"
+                       class="form-control-custom"
+                       placeholder="Ejemplo: REF-2024-001234"
+                       required
+                       maxlength="50"
+                       pattern="[A-Za-z0-9\-]+"
+                       title="Solo letras, numeros y guiones" />
+                <div class="form-hint">
+                    <i class="fa-regular fa-lightbulb"></i>
+                    Ingrese un codigo de referencia para identificar esta transaccion
+                </div>
+                <button type="button" class="btn-generate" id="btnGenerate">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    Generar referencia automatica
+                </button>
+            </div>
+
+            <div class="form-group-custom">
+                <label class="form-label-custom">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    Fecha de Transaccion
+                </label>
+                <input type="text"
+                       class="form-control-custom"
+                       value="@DateTime.Now.ToString("dd/MM/yyyy HH:mm")"
+                       readonly
+                       disabled />
+                <div class="form-hint">
+                    <i class="fa-regular fa-clock"></i>
+                    La fecha de pago se registrara automaticamente
+                </div>
+            </div>
+
+            <div class="security-badge">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span><strong>Transaccion segura:</strong> Este pago es simulado y no se procesara ningun cargo real.</span>
+            </div>
+
+            <button type="submit" class="btn-pay" id="btnPay">
+                <i class="fa-solid fa-check-circle"></i>
+                @if (total <= 0)
+                {
+                    <text>Confirmar Adquisicion (Gratis)</text>
+                }
+                else
+                {
+                    <text>Confirmar Pago (@total.ToString("C0", new System.Globalization.CultureInfo("es-CR")))</text>
+                }
+            </button>
+
+            <a href="@Url.Action("MyCart", "Cart")" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i>
+                Volver al carrito
+            </a>
+        }
+    </div>
+
+    <div class="order-summary">
+        <h5 class="summary-title">
+            <i class="fa-solid fa-receipt"></i>
+            Resumen del Pedido
+        </h5>
+
+        <div style="max-height: 400px; overflow-y: auto;">
+            @foreach (var item in Model)
+            {
+                var itemPrice = item.Price ?? 0;
+                var isFree = itemPrice <= 0;
+
+                <div class="summary-item">
+                    <div class="summary-item-name">
+                        <i class="fa-regular fa-file-pdf"></i>
+                        @item.DocumentName
+                        <div style="font-size: 0.8rem; color: #6c757d; margin-top: 0.25rem;">
+                            @item.SpecialtyName - @item.TermLabel @item.TermYear
+                        </div>
+                    </div>
+                    <div class="@(isFree ? "summary-item-price-free" : "summary-item-price")">
+                        @if (isFree)
+                        {
+                            <i class="fa-solid fa-gift"></i>
+                            <span>Gratis</span>
+                        }
+                        else
+                        {
+                            @itemPrice.ToString("C0", new System.Globalization.CultureInfo("es-CR"))
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="summary-total-box">
+            <span class="summary-total-label">
+                Total (@itemCount documentos):
+            </span>
+            <span class="summary-total-value">
+                @if (total <= 0)
+                {
+                    <span style="color: #28a745;">Gratuito</span>
+                }
+                else
+                {
+                    @total.ToString("C0", new System.Globalization.CultureInfo("es-CR"))
+                }
+            </span>
+        </div>
+
+        <div class="security-badge">
+            <i class="fa-solid fa-lock"></i>
+            <span>Pago protegido y simulado</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const paymentForm = document.getElementById('paymentForm');
+        const btnPay = document.getElementById('btnPay');
+        const paymentReference = document.getElementById('paymentReference');
+        const btnGenerate = document.getElementById('btnGenerate');
+        const total = @total;
+
+        // Generar referencia automatica
+        btnGenerate.addEventListener('click', function() {
+            const timestamp = Date.now();
+            const random = Math.floor(Math.random() * 10000);
+            paymentReference.value = 'REF-' + timestamp + '-' + random;
+        });
+
+        // Validar antes de enviar
+        paymentForm.addEventListener('submit', function (e) {
+            if (!paymentReference.value.trim()) {
+                e.preventDefault();
+                alert('Por favor ingrese una referencia de pago.');
+                return false;
+            }
+
+            var confirmMessage = total <= 0
+                ? '¿Confirma que desea adquirir estos documentos gratuitos?'
+                : '¿Confirma que desea procesar el pago por @total.ToString("C0", new System.Globalization.CultureInfo("es-CR"))?';
+
+            if (!confirm(confirmMessage)) {
+                e.preventDefault();
+                return false;
+            }
+
+            btnPay.disabled = true;
+            btnPay.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Procesando...';
+        });
+    });
+</script>
